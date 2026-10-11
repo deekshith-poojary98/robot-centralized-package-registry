@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin · RF Library Registry</title>
+    <script>
+        (function () {
+            try {
+                var key = 'rf-registry-theme';
+                var stored = localStorage.getItem(key);
+                var theme = stored === 'light' || stored === 'dark'
+                    ? stored
+                    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body" data-authenticated="{{ 'true' if authenticated else 'false' }}">
+    <a class="skip-link" href="#admin-main">Skip to content</a>
+
+    <header class="site-header admin-header">
+        <div class="site-header__inner">
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand__mark" aria-hidden="true">
+                    <img
+                        data-theme-src="light"
+                        src="{{ url_for('static', filename='img/robot-framework.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                    <img
+                        data-theme-src="dark"
+                        src="{{ url_for('static', filename='img/robot-framework-dark.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                </span>
+                <span class="brand__text">RF Library Registry <span>· admin</span></span>
+            </a>
+            <nav class="site-nav" aria-label="Admin">
+                <a class="nav-link" href="{{ url_for('index') }}">Public site</a>
+                {% if authenticated %}
+                <form method="post" action="{{ url_for('admin_logout') }}" class="admin-logout-form">
+                    <button type="submit" class="btn btn--small">Log out</button>
+                </form>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <main class="admin-shell" id="admin-main">
+        {% if not configured %}
+        <section class="admin-gate">
+            <div class="admin-gate__card">
+                <p class="admin-gate__eyebrow">Setup required</p>
+                <h1>Admin is not configured</h1>
+                <p class="admin-gate__lead">
+                    Set an <code>ADMIN_TOKEN</code> environment variable, then restart the server.
+                </p>
+                <pre class="admin-code">export ADMIN_TOKEN='your-secret-token'
+python app.py</pre>
+            </div>
+        </section>
+        {% elif not authenticated %}
+        <section class="admin-gate">
+            <div class="admin-gate__card admin-gate__card--login">
+                <p class="admin-gate__eyebrow">Restricted access</p>
+                <h1>Admin login</h1>
+                <p class="admin-gate__lead">
+                    Enter the admin token to review submissions, flags, crawls, and packages.
+                </p>
+                {% if error %}
+                <p class="admin-error" role="alert">{{ error }}</p>
+                {% endif %}
+                <form method="post" action="{{ url_for('admin_login') }}" class="admin-login-form">
+                    <label for="token">Admin token</label>
+                    <input id="token" name="token" type="password" autocomplete="current-password" required placeholder="Paste token">
+                    <button type="submit" class="btn btn--primary">Sign in</button>
+                </form>
+            </div>
+        </section>
+        {% else %}
+        <div class="admin-top">
+            <div class="admin-top__copy">
+                <p class="admin-top__eyebrow">Operations</p>
+                <h1>Control panel</h1>
+                <p class="admin-top__lead">
+                    Review community submissions, moderate flags, inspect crawls, and manage the catalog.
+                </p>
+            </div>
+            <div class="admin-kpis" id="admin-kpis" aria-live="polite">
+                <article class="admin-kpi">
+                    <p class="admin-kpi__label">Open submissions</p>
+                    <p class="admin-kpi__value" id="kpi-submissions">—</p>
+                </article>
+                <article class="admin-kpi">
+                    <p class="admin-kpi__label">Open flags</p>
+                    <p class="admin-kpi__value" id="kpi-flags">—</p>
+                </article>
+                <article class="admin-kpi">
+                    <p class="admin-kpi__label">Latest crawl</p>
+                    <p class="admin-kpi__value admin-kpi__value--sm" id="kpi-crawl">—</p>
+                </article>
+                <article class="admin-kpi">
+                    <p class="admin-kpi__label">Packages</p>
+                    <p class="admin-kpi__value" id="kpi-packages">—</p>
+                </article>
+            </div>
+        </div>
+
+        <div class="admin-nav" role="tablist" aria-label="Admin sections">
+            <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-tab="submissions">
+                Submissions <span class="admin-tab__count" id="tab-count-submissions" hidden></span>
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="flags">
+                Flags <span class="admin-tab__count" id="tab-count-flags" hidden></span>
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="crawls">
+                Crawls
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="packages">
+                Packages
+            </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="exclusions">
+                Exclusions
+            </button>
+        </div>
+
+        <section class="admin-panel" id="tab-submissions" data-panel="submissions">
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Package submissions</h2>
+                    <p class="admin-panel__desc">
+                        Missing packages suggested by users. Approve to fetch from PyPI and add to the registry.
+                    </p>
+                </div>
+                <div class="admin-toolbar">
+                    <button type="button" class="btn btn--small" id="refresh-submissions">Refresh</button>
+                </div>
+            </div>
+            <div id="submissions-list" class="admin-list" aria-live="polite">
+                <div class="admin-empty">Loading submissions…</div>
+            </div>
+        </section>
+
+        <section class="admin-panel is-hidden" id="tab-flags" data-panel="flags" hidden>
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Flagged packages</h2>
+                    <p class="admin-panel__desc">
+                        Community reports about incorrect or unwanted catalog entries.
+                    </p>
+                </div>
+                <div class="admin-toolbar">
+                    <button type="button" class="btn btn--small" id="refresh-flags">Refresh</button>
+                </div>
+            </div>
+            <div id="flags-list" class="admin-list" aria-live="polite">
+                <div class="admin-empty">Loading flags…</div>
+            </div>
+        </section>
+
+        <section class="admin-panel is-hidden" id="tab-crawls" data-panel="crawls" hidden>
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Crawl history</h2>
+                    <p class="admin-panel__desc">
+                        Progress, counters, skipped packages, and event logs for each
+                        <code>python backend/crawler.py</code> run.
+                    </p>
+                </div>
+                <div class="admin-toolbar">
+                    <label class="admin-auto-refresh">
+                        <input type="checkbox" id="crawls-auto-refresh" checked>
+                        Auto-refresh
+                    </label>
+                    <button type="button" class="btn btn--small" id="refresh-crawls">Refresh</button>
+                </div>
+            </div>
+            <div class="crawls-layout">
+                <div id="crawls-list" class="admin-list admin-list--compact" aria-live="polite">
+                    <div class="admin-empty">Loading crawl history…</div>
+                </div>
+                <aside class="crawl-detail" id="crawl-detail" aria-live="polite">
+                    <div class="admin-empty">Select a crawl run to inspect details.</div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="admin-panel is-hidden" id="tab-packages" data-panel="packages" hidden>
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Packages</h2>
+                    <p class="admin-panel__desc">Search the registry and add packages manually when needed.</p>
+                </div>
+                <div class="admin-toolbar">
+                    <label class="admin-field admin-field--search">
+                        <span class="visually-hidden">Search packages</span>
+                        <input id="package-search" class="admin-input" type="search" placeholder="Search by name">
+                    </label>
+                    <button type="button" class="btn btn--small" id="refresh-packages">Search</button>
+                </div>
+            </div>
+
+            <details class="admin-details">
+                <summary>Add package manually</summary>
+                <form id="add-package-form" class="admin-form">
+                    <div class="admin-form__grid">
+                        <label>Name <input name="name" required placeholder="robotframework-example"></label>
+                        <label>Version <input name="version" placeholder="1.0.0"></label>
+                        <label>License <input name="license" placeholder="Apache-2.0"></label>
+                        <label>Requires Python <input name="requires_python" placeholder=">=3.8"></label>
+                        <label class="admin-form__wide">Description <input name="description" placeholder="Short description"></label>
+                        <label class="admin-form__wide">PyPI URL <input name="pypi_url" placeholder="https://pypi.org/project/…"></label>
+                        <label class="admin-form__wide">GitHub URL <input name="github_url" placeholder="https://github.com/…"></label>
+                    </div>
+                    <div class="admin-form__actions">
+                        <button type="submit" class="btn btn--primary">Add package</button>
+                        <p class="admin-muted" id="add-package-status" role="status"></p>
+                    </div>
+                </form>
+            </details>
+
+            <div id="packages-list" class="admin-list" aria-live="polite">
+                <div class="admin-empty">Loading packages…</div>
+            </div>
+        </section>
+
+        <section class="admin-panel is-hidden" id="tab-exclusions" data-panel="exclusions" hidden>
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Exclusions</h2>
+                    <p class="admin-panel__desc">
+                        Excluded packages stay out of the public catalog and are skipped by future crawls.
+                        Stored in the database — use this list, or “Exclude &amp; remove” on Not-RF / spam-malware flags.
+                    </p>
+                </div>
+                <div class="admin-toolbar">
+                    <button type="button" class="btn btn--small" id="refresh-exclusions">Refresh</button>
+                </div>
+            </div>
+            <form id="exclusion-add-form" class="admin-inline-form">
+                <label class="sr-only" for="exclusion-name">Package name</label>
+                <input
+                    type="text"
+                    id="exclusion-name"
+                    class="admin-input"
+                    placeholder="Package name to exclude"
+                    autocomplete="off"
+                    required
+                >
+                <label class="sr-only" for="exclusion-reason">Reason</label>
+                <input
+                    type="text"
+                    id="exclusion-reason"
+                    class="admin-input"
+                    placeholder="Reason (optional)"
+                    autocomplete="off"
+                >
+                <button type="submit" class="btn btn--primary btn--small">Add exclusion</button>
+            </form>
+            <div id="exclusions-list" class="admin-list" aria-live="polite">
+                <div class="admin-empty">Loading exclusions…</div>
+            </div>
+        </section>
+
+        <div class="admin-toast" id="admin-status" role="status" aria-live="polite" hidden></div>
+        {% endif %}
+    </main>
+
+    {% if authenticated %}
+    <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+    {% endif %}
+</body>
+</html>

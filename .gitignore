@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Virtualenvs
+env/
+venv/
+ENV/
+.venv/
+
+# Local secrets / env
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Local databases (legacy SQLite)
+*.db
+*.sqlite
+*.sqlite3
+instance/
+
+# Crawl / debug dumps
+debug_*.json
+debug_packages_*.json
+
+# Evaluation run output (keep labels.json committed)
+data/evaluation/last_results.json
+
+# Test / coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log

@@ -1,0 +1,2486 @@
+{
+  "version": 1,
+  "description": "Manual review of previously unclassified packages (2026-10-11). Overrides survive automated reclassification.",
+  "overrides": [
+    {
+      "name": "alttester-robotframework-library",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: AltTester UI-driven mobile/game automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "bmx-robotframework-vrt",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Visual Regression Tracker integration",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "digyrunner-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: DigyRunner for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "doraemon-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Generic automation/RPA framework packaging",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "kiwitcms-robotframework-plugin",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Kiwi TCMS integration",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "kuflow-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: KuFlow RF library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "kuflow-temporal-activity-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: KuFlow Temporal activities for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "movoid-robotframework-ride",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: RIDE related",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "openmairie.robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Functional testing helpers for openMairie",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "orangebeard-robotframework",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Orangebeard listener",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "pytest-in-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Run pytest inside RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "pytest_robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: pytest plugin for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "qase-robotframework",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Qase test management plugin",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "quintagroup.robotframework.utils",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Datafile library for test data",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-googlesheetslibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Google Sheets API for tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RF-i18n-tool",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: i18n for RF web testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-lighthouselibrary",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Lighthouse performance audits",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-otp",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: OTP tools",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-se-dtl-selectors-plugin",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: SeleniumLibrary selectors plugin",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-shared-resources",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Share resource files in packages",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "rf-unique-error-summary-report",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Unique error summary from junit XML",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "Robot-AppEyes",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Visual verification",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-framework-bulk-upload-testrail",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: TestRail bulk upload",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-framework-percy",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Percy visual review integration",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-list",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: List RF tests via CLI args",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-lockable",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Lockable resources plugin",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-nps",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Network Protocol Simulator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-opentmi",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Publish results to OpenTMI",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-retrier",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: GUI retry debugger",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-tesults",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Tesults listener",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot_framework_za_helper",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: China ID number builder",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aardvarklibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Aardvark interface library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-adblibrary",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Android ADB interaction",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-advancedlogging",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Advanced logging library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ai",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: AI-related RF package",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aiagent",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: AI agent library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aiagent-examples",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: AI agent examples",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aiagent-slim",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: AI agent core",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aircvlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: aircv image matching",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-airtest",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: NetEase Airtest/pocoui mobile testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aivision",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: AI vision helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-animaltesting",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Simplified RF extension with object maps",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-anywherelibrary",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Cross-platform desktop/android/ios",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-apprise",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Apprise push messaging",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aprslib",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: APRS protocol",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-aristalibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Arista EOS network devices",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-async",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Async keyword execution",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-async-keyword",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Async keyword execution",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-asyncio-utils",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Async programming helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-autorecorder",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: AutoRecorder for test evidence",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-avrolibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Avro data library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-bankaccountnumber",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Bank account / IBAN generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-bjrobot",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Selenium 3 web testing library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-bsnlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Dutch BSN generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-cache",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Caching values across tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-calculator",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Numeric conversions",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-capturefast",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Capturefast / Robocorp desktop bridge",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-cinc",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: cinc auditor integration",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-circlecilibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: CircleCI pipelines",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-clean",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Formatting utility scripts",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-cnpjalfanum",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: CNPJ generator/validator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-cnpjgenerator",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: CNPJ generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-couchbaselibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Couchbase library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-creartramas",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Hex frame creation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-dateextension",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: DateTime assertions",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-Datum",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JSON/PDF/Text helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-dbus",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: DBus service testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-dictkeyallpaths",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Dictionary key path helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-difflibext",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: difflib file/text differences",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-difflibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Textual diffing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-DiffLibrary2",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Diff capabilities",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-distbot",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Distributed test executor",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-djangolaunch",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Start/stop Django for tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-djangolibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Django test library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-doc-only",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Test documentation without tech details",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-docgen",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Documentation finder/generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-doesislibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Does/Is assertion helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-doip",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: ECU DoIP communication",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-DotNetLibraryBase",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: .NET library base",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-drupallibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Drupal testing keywords",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-eggplantlibrary",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: eggPlant desktop automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-elasticsearch",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Elasticsearch library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-elasticsearchlibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Elasticsearch library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-env-manage-library",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: .env variable overrides",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-events",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Execution events as JSON Lines",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-expects",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Expectation detector",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-extensions-collection",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Additional keywords",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-eyes",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Visual regression + report generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-eyeslibrarysel3",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Visual verification library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-falsegreen",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Find tests with no verification",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-filewatcher",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Filesystem monitoring",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-find-unused",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Find unused RF assets",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-gevent",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Async keywords via gevent",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ghareports",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: GitHub Actions job summaries from RF results",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-gherkin-parser",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Gherkin parser",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-gnmi",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: gNMI client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-gpio",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: GPIO on Raspberry Pi",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-guistatus",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: UI for running test status",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-hashlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Hash generation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-historic",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Historical execution reports",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-historic-listener",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Pushes results to MySQL",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-historic-parser",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Pushes results to MySQL for historic reports",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-historic2",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Historical execution reports",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-hpilibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: HPI library name",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-hub",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Webserver for RF assets",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-i2c",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: I2C embedded interface",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ibmmq",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: IBM MQ",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-imagecompare",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Image comparisons",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-imagedetection",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Image detection",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-imagetotextlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Image to text",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-implicitcontext",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: BDD implicit context",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-importresource",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Import resources from Python packages",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-inilibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: INI file helpers (name)",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-init",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Scaffolding / installer",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-interactiveprocess",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Interactive process management",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-interpreter",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Interpreter utility functions",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ipmilibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: IPMI library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "Robotframework-iRODS",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: iRODS",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ixialibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Ixia network test gear",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jalali",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Jalali date helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jinger",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Jinja data-driven test generation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jira",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: JIRA API wrapper",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jmespath",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JMESPath JSON querying",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jmeterlib",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: JMeter library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jmeterlibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: JMeter load/protocol tooling",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jmeterlibrary-fix",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: JMeter library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jsd",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JSD validator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jsonquery",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JSON file parsing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jsonrpcpeer",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: JSON-RPC peer (name/desc weak but tooling)",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-jwtlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JWT helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-keepasslibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: KeePass database library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-keyta",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Web UI for Robot Framework",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-kwstats",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Keyword statistics report",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-labjack",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: LabJack hardware interface",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ldtplibrary",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Linux desktop testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libdoc2json",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: libdoc JSON for VSCode Intellisense",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libdoc2testbench",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Libdoc to TestBench import",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libdoc2text",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Plain text libdoc from JSON",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libdocgen",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Library documentation generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libraryproxy",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Call RF keywords from Python",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-libtoc",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Docs/TOC generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-listener-icinga",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Icinga2 reporting listener",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-listenerlibrary",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Listener library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-live-trace",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Live trace visualization",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-logs",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: RF log handling client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-logxml2chunks",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Split output.xml into chunks",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-lynqa",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Lynqa test execution agent",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mailosaur",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Mailosaur email testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mailreader",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Send/read mails",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mainframe3270",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Mainframe 3270",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mainframe3270-extended",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Mainframe 3270 extended",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mainframelibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Mainframe library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mbt",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Model-based testing / case generation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mcpclient",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: MCP server testing client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-medusa",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Parallel suite execution",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mimesislibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Mimesis fake data",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-minecraftconsoleclientbindings",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Websocket bot control",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mitmlibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: HTTP request/response manipulation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mock",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Mock keywords in unit tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mockserver",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: MockServer HTTP mocking",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-mockserverlibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: MockServer HTTP mocking",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ncclient",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: NETCONF client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-nestedlogger",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Nested keyword logging",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-netaddr",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: netaddr helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-nl",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Natural language proving ground",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-nsm",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: NSM library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-obfuscator",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Code obfuscator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ocrlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: OCR via OpenCV/tesseract",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-oneflow",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Suite flow control helper",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-openafslibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: OpenAFS",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-openpyxllib",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Excel xlsx",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-openpyxllib2",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Excel xlsx",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-openstf",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: OpenSTF device farm client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-openstflibrary",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: OpenSTF utility library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-otp",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: OTP authenticator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-output-stream",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Compact streaming output listener",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pandaslibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Pandas/CSV data helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-adbcontroller",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: ADB controller for parrot ecosystem",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-audio",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Audio keywords",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-camera",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Camera API",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-canio",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: CAN device",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-dtmf",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: DTMF generate/verify",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-image",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Image manipulation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-ocrlib",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: OCR library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-qrcodescanner",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: QR code scanner",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-paylo",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: JSON payload templates",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-perfmon",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Performance monitoring",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pgp",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: PGP/GPG crypto",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pipe",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Functional-style keyword chaining",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-PlatynUI",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Cross-platform desktop UI automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-playerlibrary",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: UI automation using Playwright",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-prometheus",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Prometheus monitoring keywords",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFramework-PropertyFile",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Java property files as variables",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pycurllibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Client-side URL transfer",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pydantic",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Pydantic model validation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pydblibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Python DB utility library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pyocd",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: PyOCD debug probe interface",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pyspherelibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: VMware services",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-python3",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Generic RF packaging / framework bits",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-PyWindowsGuiLibrary",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Windows GUI automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-qtlibrary",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Qt UI automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-quality-scanner",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Static analysis / quality scanner",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-radius",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: RADIUS protocol",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-radkit",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Cisco RADKit device interaction",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rammbock",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Protocol testing library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rammbock-py3",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Protocol testing library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-randomlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Random test utilities",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-react",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: React web testing helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-remoterunner",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Run suites on remote host",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-remotetransfer",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Transfer screenshots from remoteserver",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-remotetransfer-sf",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Transfer screenshots from remoteserver",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-reportlens",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Interactive HTML report from output.xml",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-reportmodifier",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Filter report content",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-reqcov",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Requirement coverage reports",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-requirements",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Verify installed libs vs requirements",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-resource-graph",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Resource import dependency graph",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rfdoc",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Web-based library docs server",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ride-tortoisesvn",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: RIDE TortoiseSVN plugin",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-roboai",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: AI-powered RF library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-roboops",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: DevOps tasks library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robosapiens",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: SAP GUI automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robotlibrary",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Test RF tests within RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robotlog2db",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Imports results to TestResultWebApp DB",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robotmk",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Robotmk integration",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robotmklibrary",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Robotmk keyword library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-RobotOil",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: QoL for SeleniumLibrary keywords",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-robson",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: JSON-RPC dynamic library interface",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rosgazebolibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: ROS/Gazebo systems",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rp-tools",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: ReportPortal listener/visitor tools",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-rpycremote",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Remote library via RPyC",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-RsaLibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: RSA encrypt/decrypt",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-run-keyword-async",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Async keyword/method execution",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-salabsutils",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Library-writing utilities",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-saucelabs",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Sauce Labs cloud testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-ScapyLibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Scapy packet library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-schemaregistrylibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Schema registry",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-schemathesislibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: API tests from OpenAPI via Schemathesis",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-secretslibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Secrets management",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-serverspeclibrary",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: ServerSpec-style infra checks",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-sharedmailbox",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Exchange shared mailboxes",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-sherlock",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Code analysis tool",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-slacknotification",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Slack test result notifications",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-snapshot",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Snapshot testing for text/data",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-statemachinelibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: State machine helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-step-library",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Mark steps in a test case",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-stopwatch",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Runtime vs average evaluation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-stringformat",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: String formatting helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-sysrepolibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Sysrepo tooling",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tabular-report",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Tabular test results",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tags-parameters",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Parse parameters from tags",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tarantoollibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Tarantool DB library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-telnetlibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Telnet protocol",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-templateddata",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Test data from templates",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-templateprocessor",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Generate test data files from templates",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testcontainers",
+      "primary_category": "cloud-infrastructure",
+      "secondary_categories": [],
+      "reason": "Manual review: Testcontainers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testdoc",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: CLI test documentation generator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testmanagement",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Test management utility",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testobject",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Simple test object",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testrepeater",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Listener to repeat tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-testselection",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Vector-based test selection",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFramework-TestsuitesManagement",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Manage testsuites",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-timer",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Benchmark tools",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-timetravel",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Deterministic time travel in tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tokenkeycloak",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Keycloak token management",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tools",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Python tools for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-trace",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Alternative CLI for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-tracer",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: OpenTelemetry tracing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFramework-UDS",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: UDS diagnostic services",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-uiautomatorlibrary",
+      "primary_category": "mobile-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Android uiautomator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-unixfilesystemlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: UNIX filesystem helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-visualizer",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Date/value visualization",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-vitro",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Bridge for vitro test framework",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-wavelibrary",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: WebAIM Wave Toolbar automation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-webpack",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Webpack web testing helpers",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-whisperlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Audio transcription",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-winrmlibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Windows Remote Management",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-wiremock",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: WireMock HTTP mocking",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-workbench",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Tools for working with RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-xlsxlibrary",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Excel utility library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-xmlvalidator",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: XML/XSD validation",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-xsd",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: XSD validator",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-yet-another-ocr-library",
+      "primary_category": "test-data-utilities",
+      "secondary_categories": [],
+      "reason": "Manual review: Object recognition / OCR",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-zeep",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: SOAP/web service testing",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-zeeplibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Zeep SOAP client",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-zookeeperlibrary",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Zookeeper utility",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-zookeepermanager",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: Apache Zookeeper",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework2sphinx",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Sphinx directives for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework_germaniumlibrary",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Germanium web driver library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFrameworkElasticSearchLibrary",
+      "primary_category": "database",
+      "secondary_categories": [],
+      "reason": "Manual review: Elasticsearch library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframeworkinteractive",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Interactive CLI runner",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframeworklexer",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Pygments lexer for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFrameworkNotifier",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Notifier",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframeworkplus",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Charts/diagrams in RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFrameworkResultAnalyzer",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Result analyzer listener",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "RobotFrameworkSlackNotifier1",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Slack notifier",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "sphinxcontrib-robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Sphinx extension",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "spira-robot-framework",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Spira test management export",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "testbench2robotframework",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Generate RF code from TestBench",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "testgear-adapter-robotframework",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Test Gear adapter",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "testit-adapter-robotframework",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Test IT adapter",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "xwfintech-robotframework-common",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Org-specific common RF library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robot-screenshot-player",
+      "primary_category": "reporting-observability",
+      "secondary_categories": [],
+      "reason": "Manual review: Play screenshots captured during execution",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-Authentication",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Portal authentication",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-chinaParking",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: Parking payment simulation API",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-LocationSimulation",
+      "primary_category": "browser-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: Geo location simulation for web tests",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-parrot-fmtransmitter",
+      "primary_category": "protocols-messaging",
+      "secondary_categories": [],
+      "reason": "Manual review: FM transmitter hardware for parrot ecosystem",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-clang",
+      "primary_category": "cicd-devtools",
+      "secondary_categories": [],
+      "reason": "Manual review: Clang-REPL / xeus-cpp execution tooling for RF",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-kicadlibrary",
+      "primary_category": "desktop-automation",
+      "secondary_categories": [],
+      "reason": "Manual review: KiCAD desktop EDA automation library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-gaunitlibrary",
+      "primary_category": "api-testing",
+      "secondary_categories": [],
+      "reason": "Manual review: GAUnit interface for verifying Google Analytics tracking hits",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    },
+    {
+      "name": "robotframework-pokemon",
+      "primary_category": "other",
+      "secondary_categories": [],
+      "reason": "Manual review: Pok\u00e9mon-inspired terminal game fan project, not a test-purpose library",
+      "active": true,
+      "set_by": "manual-review-2026-10-11"
+    }
+  ]
+}

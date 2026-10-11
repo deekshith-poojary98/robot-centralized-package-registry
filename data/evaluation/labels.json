@@ -1,0 +1,1017 @@
+{
+  "version": 1,
+  "taxonomy_classifier_version_at_creation": "1.0.0",
+  "notes": "Human-reviewed expected primary categories based on package name and PyPI summary from the registry inventory. Labels are independent of classifier predictions and must not be regenerated from predictions. Many packages lack classifiers/keywords/dependencies in the DB; evaluation primarily reflects name+description signal quality.",
+  "limitations": [
+    "Inventory metadata is mostly short summaries; READMEs/classifiers often unavailable.",
+    "Some packages in the registry are false-positive RF detections (rf-* ML packages).",
+    "Secondary expectations are sparse; primary-category metrics are the main score.",
+    "Sample size per category varies; rare categories have wide confidence intervals."
+  ],
+  "labels": [
+    {
+      "name": "allure-robotframework",
+      "description_snapshot": "Allure Robot Framework integration",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Allure integration",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "kuflow-robotframework",
+      "description_snapshot": "KuFlow library for Robot Framework",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Workflow/platform integration for RF",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "movoid-robotframework-requests",
+      "description_snapshot": "No description available",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Name indicates requests wrapper",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "movoid-robotframework-selenium",
+      "description_snapshot": "No description available",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Name indicates Selenium RF library; weak description OK",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "plone.app.robotframework",
+      "description_snapshot": "Robot Framework testing resources for Plone",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Plone testing resources for RF",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-clip",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "No description; not clearly an RF test library purpose",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-groundingdino",
+      "description_snapshot": "open-set object detector",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Object detector; not an RF test library category",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-protocols",
+      "description_snapshot": "Library to decode and encode radio frequency signals.",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "RF radio frequency signals, not Robot Framework protocols",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-segment-anything",
+      "description_snapshot": "Segment anything with a few lines of code",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Vision model package, not RF purpose",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-yoloworld",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "YOLO vision package",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robot-cli",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Ambiguous generic CLI",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robot-reel",
+      "description_snapshot": "Inspect real VLA rollouts and direct recorded physics into editable Blender/OpenUSD films.",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "VLA rollouts / Blender; not RF library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robot-soccer-kit",
+      "description_snapshot": "Robot Soccer Kit",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Robot soccer, not Robot Framework",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robot-speech-to-text",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Ambiguous; not clearly RF test purpose",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robot-test-creator",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Ambiguous; weak evidence for RF tooling category",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-adf-library",
+      "description_snapshot": "Library for Robot Framework in which to interface with Azure Data Factory",
+      "expected_primary": "cloud-infrastructure",
+      "expected_secondary": [],
+      "rationale": "Azure Data Factory",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-allurereport",
+      "description_snapshot": "Allure Reporting Adaptor for Robot Framework",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Allure reporting adaptor",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-angularjs",
+      "description_snapshot": "An AngularJS/Angular extension to Robotframework's SeleniumLibrary",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "AngularJS extension to SeleniumLibrary",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-appiumlibrary",
+      "description_snapshot": "Robot Framework Mobile app testing library for Appium Client Android & iOS & Web",
+      "expected_primary": "mobile-testing",
+      "expected_secondary": [],
+      "rationale": "Appium mobile testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-archivelibrary",
+      "description_snapshot": "Robot Framework keyword library for handling ZIP files",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "ZIP archive handling",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-assertion-engine",
+      "description_snapshot": "Generic way to create meaningful and easy to use assertions for the Robot Framework libraries.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Generic assertions helper",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-aws",
+      "description_snapshot": "A python package to test AWS services in Robot Framework",
+      "expected_primary": "cloud-infrastructure",
+      "expected_secondary": [],
+      "rationale": "AWS services testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-bankaccountnumber",
+      "description_snapshot": "Bank Account Number Generator",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Bank account number generator",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-browser",
+      "description_snapshot": "Robot Framework Browser library powered by Playwright. Aiming for speed, reliability and visibility.",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Playwright-powered Browser library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-browser-batteries",
+      "description_snapshot": "Robot Framework Browser batteries package which contains all necessary NodeJS side components for using the Browser library.",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Browser library NodeJS batteries",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-clang",
+      "description_snapshot": "Robot Framework library for Clang-REPL execution via xeus-cpp",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Clang-REPL niche; leave unclassified",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-confluentkafkalibrary",
+      "description_snapshot": "Confluent Kafka library for Robot Framework",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Kafka library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-consoledialogs",
+      "description_snapshot": "A pure console replacement for the Robot Framework Dialogs library.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Console dialogs replacement",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-crypto",
+      "description_snapshot": "A library for secure password handling.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Secure password handling",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-csvlib",
+      "description_snapshot": "CSV library for robotframework written in Python 3",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates test data/utilities (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-csvlibrary",
+      "description_snapshot": "CSV library for Robot Framework",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "CSV library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-csvlibrary-py3",
+      "description_snapshot": "CSV library for Robot Framework",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates test data/utilities (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-databaselibrary",
+      "description_snapshot": "Database Library for Robot Framework",
+      "expected_primary": "database",
+      "expected_secondary": [],
+      "rationale": "Database Library for RF",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-databaseslibrary",
+      "description_snapshot": "Database utility library for Robot Framework",
+      "expected_primary": "database",
+      "expected_secondary": [],
+      "rationale": "Database utility library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-datadriver",
+      "description_snapshot": "A library for Data-Driven Testing.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Data-driven testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-datetime-tz",
+      "description_snapshot": "Robot Framework library for date/time with locales and time zones",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Date/time utilities",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-debuglibrary",
+      "description_snapshot": "RobotFramework debug library and an interactive shell",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Debug library / interactive shell",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-dependencylibrary",
+      "description_snapshot": "Declare dependencies between Robot Framework tests",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Test dependency declarations",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-docker",
+      "description_snapshot": "A Robot Framework Docker Library",
+      "expected_primary": "cloud-infrastructure",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates cloud/infra (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-doctestlibrary",
+      "description_snapshot": "A library for Visual Document Testing",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Visual document testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-excel",
+      "description_snapshot": "Robot Framework",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates test data/utilities (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-excellentlibrary",
+      "description_snapshot": "A really useful Robot Framework library for working with Excel 2010 (and above) files.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates test data/utilities (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-excellib",
+      "description_snapshot": "Robot Framework library for working with Excel documents",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Excel documents",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-excellib-xlsm",
+      "description_snapshot": "Robot Framework library for working with Excel documents",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Excel xlsm variant",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-extendedrequestslibrary",
+      "description_snapshot": "Extended HTTP client testing library for Robot Framework with OAuth2 support",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates API/HTTP testing (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-extendedselenium2library",
+      "description_snapshot": "Extended Selenium2 web testing library for Robot Framework with AngularJS support",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Extended Selenium2 / Angular support",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-faker",
+      "description_snapshot": "Robot Framework wrapper for faker, a fake test data generator",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Faker test data generator",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-ftplibrary",
+      "description_snapshot": "Robot Framework Ftp Library",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates protocols/messaging (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-httplibrary",
+      "description_snapshot": "Robot Framework keywords for HTTP requests",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "HTTP requests keywords",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-imaplibrary",
+      "description_snapshot": "A IMAP email testing library for Robot Framework",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates protocols/messaging (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-imaplibrary2",
+      "description_snapshot": "A IMAP email testing library for Robot Framework",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "IMAP email testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-jmslibrary",
+      "description_snapshot": "No description available",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "JMS messaging; weak desc but clear name",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-jsonlibrary",
+      "description_snapshot": "robotframework-jsonlibrary is a Robot Framework test library for manipulating JSON Object. You can manipulate your JSON object using JSONPath",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "JSON manipulation",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-jsonvalidator",
+      "description_snapshot": "A Robot Framework JSON Validator Library",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "JSON validator",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-kafkalibrary",
+      "description_snapshot": "Kafka library for Robot Framework",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates protocols/messaging (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-keepasslibrary",
+      "description_snapshot": "Robot Framework library for working with KeePass Database",
+      "expected_primary": "database",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates database library (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-kubelibrary",
+      "description_snapshot": "Kubernetes library for Robot Framework",
+      "expected_primary": "cloud-infrastructure",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates cloud/infra (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-lint",
+      "description_snapshot": "Static analysis tool for robotframework plain text files",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Static analysis",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-metrics",
+      "description_snapshot": "Custom report for robot framework",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Custom report/metrics",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-mobilelibrary",
+      "description_snapshot": "app testing library for Robot Framework Extended with AppiumLibrary",
+      "expected_primary": "mobile-testing",
+      "expected_secondary": [],
+      "rationale": "Extended AppiumLibrary",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-mongodb-library",
+      "description_snapshot": "Mongo Database utility library for Robot Framework",
+      "expected_primary": "database",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates database library (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-mqttlibrary",
+      "description_snapshot": "MQTT Keyword Library Robot Framework",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates protocols/messaging (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-notifications",
+      "description_snapshot": "Send notifications to Slack or Mattermost using Robot Framework.",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Slack/Mattermost notifications",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-pabot",
+      "description_snapshot": "Parallel test runner for Robot Framework",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Parallel test runner",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-pdf2textlibrary",
+      "description_snapshot": "Robot Framework PDF Inspect Library",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "PDF inspect library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-playwright",
+      "description_snapshot": "No description available",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Name strongly indicates Playwright browser automation",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-primerobot",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "Insufficient metadata",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-pyserial",
+      "description_snapshot": "Robotframework implementation of beloved pyserial module",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Serial/pyserial",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-pythonlibcore",
+      "description_snapshot": "Tools to ease creating larger test libraries for Robot Framework using Python.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Tools to create larger Python libraries",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-reportportal",
+      "description_snapshot": "Agent for reporting RobotFramework test results to ReportPortal",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "ReportPortal agent",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-request-reporter",
+      "description_snapshot": "Standalone HTML API evidence reports for each Robot Framework test case.",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [
+        "api-testing"
+      ],
+      "rationale": "HTML API evidence reports; reporting primary",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-requests",
+      "description_snapshot": "Robot Framework keyword library wrapper around requests",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Requests HTTP wrapper",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-restlibrary",
+      "description_snapshot": "A REST API Automation Library for Robot Framework",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates API/HTTP testing (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-retryfailed",
+      "description_snapshot": "A listener to automatically retry tests or tasks based on flags.",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Retry listener",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-robocop",
+      "description_snapshot": "Static code analysis tool (linter) and code formatter for Robot Framework",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Linter/formatter",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-rpa",
+      "description_snapshot": "No description available",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "RPA umbrella; purpose ambiguous without metadata",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-sapguilibrary",
+      "description_snapshot": "A Robot Framework Library for automating the SAP GUI desktop client",
+      "expected_primary": "desktop-automation",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates desktop automation (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-scplibrary",
+      "description_snapshot": "Robot Framework test library for transferring files via Secure Copy (SCP)",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "SCP file transfer",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-screencaplibrary",
+      "description_snapshot": "Robot Framework test library for taking screenshots",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Screenshot utility library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-selenium2library",
+      "description_snapshot": "Web testing library for Robot Framework",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Legacy Selenium2 web testing library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-seleniumlibrary",
+      "description_snapshot": "Web testing library for Robot Framework",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Canonical Selenium web testing library",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-seleniumscreenshots",
+      "description_snapshot": "Robot Framework keyword library for capturing annotated screenshots with SeleniumLibrary",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [
+        "reporting-observability"
+      ],
+      "rationale": "Selenium screenshot helper; primary browser",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-seleniumtestability",
+      "description_snapshot": "SeleniumTestability library that helps speed up tests withasyncronous evens",
+      "expected_primary": "browser-automation",
+      "expected_secondary": [],
+      "rationale": "Selenium testability extension",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-selfhealing-agents",
+      "description_snapshot": "No description available",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Self-healing agents tooling",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-seriallibrary",
+      "description_snapshot": "Robot Framework test library for serial connection",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates protocols/messaging (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-soaplibrary",
+      "description_snapshot": "SOAP Library for Robot Framework",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates API/HTTP testing (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-sshlibrary",
+      "description_snapshot": "Robot Framework test library for SSH and SFTP",
+      "expected_primary": "protocols-messaging",
+      "expected_secondary": [],
+      "rationale": "SSH and SFTP",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-stacktrace",
+      "description_snapshot": "A listener that prints a Stack Trace to console to faster find the code section where the failure appears.",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Stack trace listener",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-sudslibrary-aljcalandra",
+      "description_snapshot": "Robot Framework test library for SOAP-based services.",
+      "expected_primary": "api-testing",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates API/HTTP testing (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-tidy",
+      "description_snapshot": "Code autoformatter for Robot Framework",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Code autoformatter",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-tools",
+      "description_snapshot": "Python Tools for Robot Framework and Test Libraries.",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Python tools for RF and test libraries",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-velo-cli",
+      "description_snapshot": "Run Robot Framework test suites on the Velo cloud platform",
+      "expected_primary": "cloud-infrastructure",
+      "expected_secondary": [],
+      "rationale": "Velo cloud platform runner",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-velo-sapgui",
+      "description_snapshot": "Robot Framework keyword library for SAP GUI automation (Java and Windows)",
+      "expected_primary": "desktop-automation",
+      "expected_secondary": [],
+      "rationale": "SAP GUI automation",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-webservice",
+      "description_snapshot": "Webservice for running Robot Framework tasks",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Webservice for running RF tasks",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-whitelibrary",
+      "description_snapshot": "Windows GUI testing library for Robot Framework",
+      "expected_primary": "desktop-automation",
+      "expected_secondary": [],
+      "rationale": "Windows GUI testing",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-xray",
+      "description_snapshot": "No description available",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Xray test management reporting integration",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-xvfb",
+      "description_snapshot": "Robot library for interacting with Xvfb",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Xvfb interaction helper",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-yamllibrary",
+      "description_snapshot": "Yaml utility library for Robot Framework",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Name/description indicates test data/utilities (sampled)",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "robotframework-zoomba",
+      "description_snapshot": "Robot Framework mini-framework.",
+      "expected_primary": "test-data-utilities",
+      "expected_secondary": [],
+      "rationale": "Mini-framework utilities",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "spira-robot-framework",
+      "description_snapshot": "Exports Robot Framework test executions as test runs in Spira (SpiraTest/Team/Plan)",
+      "expected_primary": "reporting-observability",
+      "expected_secondary": [],
+      "rationale": "Exports results to Spira",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    }
+  ]
+}

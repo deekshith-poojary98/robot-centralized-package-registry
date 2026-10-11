@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robot Framework Library Registry</title>
+    <meta name="description" content="A community index of Robot Framework–related libraries discovered on PyPI, with search, filters, and download statistics.">
+    <script>
+        (function () {
+            try {
+                var key = 'rf-registry-theme';
+                var stored = localStorage.getItem(key);
+                var theme = stored === 'light' || stored === 'dark'
+                    ? stored
+                    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+    <a class="skip-link" href="#results">Skip to library results</a>
+
+    <header class="site-header">
+        <div class="site-header__inner">
+            <a class="brand" href="/" aria-label="Robot Framework Library Registry home">
+                <span class="brand__mark" aria-hidden="true">
+                    <img
+                        data-theme-src="light"
+                        src="{{ url_for('static', filename='img/robot-framework.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                    <img
+                        data-theme-src="dark"
+                        src="{{ url_for('static', filename='img/robot-framework-dark.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                </span>
+                <span class="brand__text">RF Library Registry <span>· community index</span></span>
+            </a>
+            <nav class="site-nav" aria-label="Primary">
+                <a class="nav-link" id="browse-link" href="#results">Browse libraries</a>
+                <button type="button" class="nav-link stats-menu__toggle" id="submit-package-open">
+                    Submit package
+                </button>
+                <div class="stats-menu">
+                    <button
+                        type="button"
+                        class="nav-link stats-menu__toggle"
+                        id="stats-toggle"
+                        aria-expanded="false"
+                        aria-controls="stats-panel"
+                    >
+                        Stats
+                    </button>
+                    <div
+                        class="stats-panel is-hidden"
+                        id="stats-panel"
+                        role="region"
+                        aria-label="Package rankings"
+                        hidden
+                    >
+                        <div class="stats-panel__header">
+                            <h2 class="stats-panel__title">Package rankings</h2>
+                            <p class="stats-panel__note">
+                                PyPI download counts from the registry index — not verified installs.
+                            </p>
+                        </div>
+                        <div class="stats-panel__columns">
+                            <section class="stats-panel__column" aria-labelledby="stats-trending-heading">
+                                <h3 class="stats-panel__column-title" id="stats-trending-heading">Trending</h3>
+                                <p class="stats-panel__column-sub">Last month</p>
+                                <ol class="stats-rank-list" id="stats-trending-list">
+                                    <li class="stats-rank-list__empty">Loading…</li>
+                                </ol>
+                            </section>
+                            <section class="stats-panel__column" aria-labelledby="stats-top-heading">
+                                <h3 class="stats-panel__column-title" id="stats-top-heading">Most downloaded</h3>
+                                <p class="stats-panel__column-sub">All time</p>
+                                <ol class="stats-rank-list" id="stats-top-list">
+                                    <li class="stats-rank-list__empty">Loading…</li>
+                                </ol>
+                            </section>
+                            <section class="stats-panel__column" aria-labelledby="stats-recent-heading">
+                                <h3 class="stats-panel__column-title" id="stats-recent-heading">Recently updated</h3>
+                                <p class="stats-panel__column-sub">Newest releases</p>
+                                <ol class="stats-rank-list" id="stats-recent-list">
+                                    <li class="stats-rank-list__empty">Loading…</li>
+                                </ol>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    class="theme-toggle"
+                    id="theme-toggle"
+                    aria-label="Switch to dark theme"
+                    title="Toggle color theme"
+                >
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 14.5A8.5 8.5 0 1110.5 3a7 7 0 0010.5 11.5z"></path>
+                    </svg>
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path stroke-linecap="round" d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+                    </svg>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page" id="main">
+        <section class="hero" aria-labelledby="hero-title">
+            <p class="hero__eyebrow">Robot Framework · PyPI</p>
+            <h1 class="hero__title" id="hero-title">Find Robot Framework libraries</h1>
+            <p class="hero__lead">
+                Browse Robot Framework libraries from PyPI—search the catalog, narrow by category or license, and jump straight to the project page.
+            </p>
+        </section>
+
+        <section class="search-panel" aria-label="Search and filters">
+            <form id="search-form" role="search" action="#results">
+                <div class="search-row">
+                    <div class="search-field">
+                        <label for="search-input">Search libraries</label>
+                        <svg class="search-field__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <input
+                            type="search"
+                            id="search-input"
+                            class="search-input"
+                            name="q"
+                            placeholder="Search packages, e.g. selenium, browser, database"
+                            autocomplete="off"
+                            enterkeyhint="search"
+                        >
+                        <button type="button" class="search-clear" id="search-clear" aria-label="Clear search">×</button>
+                    </div>
+                    <button type="submit" class="btn btn--primary">Search</button>
+                </div>
+
+                <details class="filters-disclosure" id="filters-disclosure">
+                    <summary class="filters-disclosure__summary">
+                        <span>Filters</span>
+                        <span class="filters-disclosure__hint" id="filters-summary-hint"></span>
+                    </summary>
+                    <div class="filters">
+                        <div class="filter-field">
+                            <label for="license-filter">License</label>
+                            <select id="license-filter" class="select">
+                                <option value="">All licenses</option>
+                                <option value="Apache">Apache</option>
+                                <option value="MIT">MIT</option>
+                                <option value="BSD">BSD</option>
+                                <option value="GPL">GPL</option>
+                                <option value="LGPL">LGPL</option>
+                                <option value="MPL">MPL</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="python-filter">Compatible with Python</label>
+                            <select id="python-filter" class="select" title="Keeps packages whose minimum required Python version is at most this value. Packages without a declared requirement are excluded.">
+                                <option value="">Any</option>
+                                <option value="3.10">3.10</option>
+                                <option value="3.9">3.9</option>
+                                <option value="3.8">3.8</option>
+                                <option value="3.7">3.7</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="github-filter">GitHub repository</label>
+                            <select id="github-filter" class="select">
+                                <option value="">Any</option>
+                                <option value="yes">Has GitHub</option>
+                                <option value="no">No GitHub</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="updated-filter">Last updated</label>
+                            <select id="updated-filter" class="select">
+                                <option value="">Any time</option>
+                                <option value="30">Last 30 days</option>
+                                <option value="90">Last 90 days</option>
+                                <option value="180">Last 6 months</option>
+                                <option value="365">Last year</option>
+                            </select>
+                        </div>
+                        <div class="filter-field">
+                            <label for="category-filter">Category</label>
+                            <select id="category-filter" class="select" aria-label="Filter by package category">
+                                <option value="">All categories</option>
+                                <option value="browser-automation">Browser Automation</option>
+                                <option value="api-testing">API Testing</option>
+                                <option value="database">Database</option>
+                                <option value="mobile-testing">Mobile Testing</option>
+                                <option value="desktop-automation">Desktop Automation</option>
+                                <option value="cloud-infrastructure">Cloud and Infrastructure</option>
+                                <option value="test-data-utilities">Test Data and Test Utilities</option>
+                                <option value="reporting-observability">Reporting and Observability</option>
+                                <option value="cicd-devtools">CI/CD and Developer Tools</option>
+                                <option value="protocols-messaging">Protocols and Messaging</option>
+                                <option value="other">Other / Unclassified</option>
+                            </select>
+                        </div>
+                    </div>
+                </details>
+
+                <div class="filter-actions">
+                    <button type="button" class="btn btn--ghost" id="reset-filters">Reset filters</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="results" aria-labelledby="results-heading">
+            <div class="results-header">
+                <div>
+                    <h2 id="results-heading" class="visually-hidden" tabindex="-1">Library results</h2>
+                    <p class="results-count" id="results-count" tabindex="-1">Loading…</p>
+                </div>
+                <div class="results-toolbar">
+                    <label for="sort-select">Sort by</label>
+                    <select id="sort-select" class="select">
+                        <option value="downloads">Total downloads</option>
+                        <option value="recent">Last month</option>
+                        <option value="updated">Last updated</option>
+                        <option value="name">Name</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="library-list" class="library-list" aria-busy="false">
+                <div class="state" role="status">
+                    <div class="spinner" aria-hidden="true"></div>
+                    <p>Loading libraries…</p>
+                </div>
+            </div>
+
+            <div class="pagination is-hidden" id="pagination">
+                <p class="pagination__status" id="pagination-status"></p>
+                <div class="pagination__controls">
+                    <button type="button" class="btn" id="prev-page">Previous</button>
+                    <span class="pagination__status" id="page-indicator"></span>
+                    <button type="button" class="btn" id="next-page">Next</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="sr-status" id="sr-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    </main>
+
+    <dialog class="flag-dialog" id="flag-dialog" aria-labelledby="flag-dialog-title">
+        <form id="flag-form" class="flag-dialog__form">
+            <header class="flag-dialog__header">
+                <h2 id="flag-dialog-title">Flag package</h2>
+                <button type="button" class="flag-dialog__close" id="flag-close" aria-label="Close">×</button>
+            </header>
+            <p class="flag-dialog__lead">
+                Report a problem with <strong id="flag-package-label"></strong>. An admin will review your note.
+            </p>
+            <input type="hidden" id="flag-package-name" name="package_name">
+            <label for="flag-reason">Reason</label>
+            <select id="flag-reason" name="reason" class="select" required>
+                <option value="not_rf_library">Not a Robot Framework library</option>
+                <option value="wrong_metadata">Wrong or outdated metadata</option>
+                <option value="spam_or_malware">Spam or malware concern</option>
+                <option value="other">Other</option>
+            </select>
+            <label for="flag-comment">Comment</label>
+            <textarea
+                id="flag-comment"
+                name="comment"
+                rows="4"
+                maxlength="2000"
+                required
+                placeholder="What should the admin know?"
+            ></textarea>
+            <p class="flag-dialog__status" id="flag-status" role="status" aria-live="polite"></p>
+            <div class="flag-dialog__actions">
+                <button type="button" class="btn" id="flag-cancel">Cancel</button>
+                <button type="submit" class="btn btn--primary" id="flag-submit">Submit flag</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog class="flag-dialog" id="submit-dialog" aria-labelledby="submit-dialog-title">
+        <form id="submit-form" class="flag-dialog__form">
+            <header class="flag-dialog__header">
+                <h2 id="submit-dialog-title">Submit a missing package</h2>
+                <button type="button" class="flag-dialog__close" id="submit-close" aria-label="Close">×</button>
+            </header>
+            <p class="flag-dialog__lead">
+                Suggest a Robot Framework library on PyPI that is missing from this registry.
+                An admin will review and approve it before it appears in the catalog.
+            </p>
+            <label for="submit-package-name">Package name</label>
+            <input
+                type="text"
+                id="submit-package-name"
+                name="package_name"
+                class="select"
+                required
+                maxlength="214"
+                autocomplete="off"
+                placeholder="e.g. robotframework-example"
+            >
+            <label for="submit-pypi-url">PyPI link</label>
+            <input
+                type="url"
+                id="submit-pypi-url"
+                name="pypi_url"
+                class="select"
+                required
+                maxlength="500"
+                autocomplete="off"
+                placeholder="https://pypi.org/project/robotframework-example/"
+            >
+            <label for="submit-comment">Why should it be listed?</label>
+            <textarea
+                id="submit-comment"
+                name="comment"
+                rows="4"
+                maxlength="2000"
+                required
+                placeholder="Briefly explain how this package relates to Robot Framework"
+            ></textarea>
+            <label for="submit-email">Email (optional)</label>
+            <input
+                type="email"
+                id="submit-email"
+                name="submitter_email"
+                class="select"
+                maxlength="320"
+                autocomplete="email"
+                placeholder="If you want a reply after review"
+            >
+            <p class="flag-dialog__status" id="submit-status" role="status" aria-live="polite"></p>
+            <div class="flag-dialog__actions">
+                <button type="button" class="btn" id="submit-cancel">Cancel</button>
+                <button type="submit" class="btn btn--primary" id="submit-submit">Submit for review</button>
+            </div>
+        </form>
+    </dialog>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__brand">
+                <span class="brand__mark" aria-hidden="true">
+                    <img
+                        data-theme-src="light"
+                        src="{{ url_for('static', filename='img/robot-framework.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                    <img
+                        data-theme-src="dark"
+                        src="{{ url_for('static', filename='img/robot-framework-dark.svg') }}"
+                        alt=""
+                        width="28"
+                        height="28"
+                    >
+                </span>
+                <div>
+                    <p class="site-footer__title">RF Library Registry</p>
+                    <p class="site-footer__tag">Community index of Robot Framework libraries on PyPI</p>
+                </div>
+            </div>
+            <nav class="site-footer__links" aria-label="Footer">
+                <a href="https://robotframework.org/" target="_blank" rel="noopener noreferrer">Robot Framework</a>
+                <a href="https://pypi.org/" target="_blank" rel="noopener noreferrer">PyPI</a>
+                <a href="#results">Browse libraries</a>
+            </nav>
+            <p class="site-footer__note">Not an official Robot Framework project registry.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</body>
+</html>
