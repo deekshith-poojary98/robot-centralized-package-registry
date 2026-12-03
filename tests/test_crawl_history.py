@@ -18,8 +18,10 @@ class CrawlHistoryTest(unittest.TestCase):
         self.storage = make_test_storage()
         self._previous_storage = app_module.storage
         self._previous_token = app_module.ADMIN_TOKEN
+        self._previous_crawl_thread = app_module._crawl_thread
         app_module.storage = self.storage
         app_module.ADMIN_TOKEN = 'test-admin-token'
+        app_module._crawl_thread = None
         app_module.app.config['TESTING'] = True
         app_module.app.config['SECRET_KEY'] = 'test-secret'
         self.client = app_module.app.test_client()
@@ -27,6 +29,7 @@ class CrawlHistoryTest(unittest.TestCase):
     def tearDown(self):
         app_module.storage = self._previous_storage
         app_module.ADMIN_TOKEN = self._previous_token
+        app_module._crawl_thread = self._previous_crawl_thread
 
     def test_crawl_run_lifecycle(self):
         run_id = self.storage.start_crawl_run(workers=4, library_count_before=10)
@@ -78,6 +81,7 @@ class CrawlHistoryTest(unittest.TestCase):
         data = listed.get_json()
         self.assertEqual(data['count'], 1)
         self.assertEqual(data['runs'][0]['id'], run_id)
+        self.assertIn('worker_running', data)
 
         detail = self.client.get(
             f'/api/admin/crawls/{run_id}',
@@ -87,6 +91,98 @@ class CrawlHistoryTest(unittest.TestCase):
         run = detail.get_json()['run']
         self.assertEqual(run['status'], 'completed')
         self.assertTrue(any('Crawl started' in e['message'] for e in run['events']))
+
+    def test_admin_start_crawl_rejects_when_active(self):
+        run_id = self.storage.start_crawl_run(workers=1)
+        blocked = self.client.post(
+            '/api/admin/crawls/start',
+            headers={'X-Admin-Token': 'test-admin-token'},
+            json={},
+        )
+        self.assertEqual(blocked.status_code, 409)
+        self.storage.finish_crawl_run(run_id, status='failed', error_message='cleanup')
+
+    def test_admin_start_crawl_starts_background(self):
+        from unittest.mock import patch
+        import time
+
+        started = {'called': False}
+
+        def fake_main():
+            started['called'] = True
+
+        with patch('backend.crawler.main', fake_main):
+            response = self.client.post(
+                '/api/admin/crawls/start',
+                headers={'X-Admin-Token': 'test-admin-token'},
+                json={},
+            )
+            self.assertEqual(response.status_code, 202)
+            self.assertTrue(response.get_json().get('started'))
+            for _ in range(50):
+                if started['called']:
+                    break
+                time.sleep(0.02)
+            self.assertTrue(started['called'])
+
+    def test_admin_force_crawl_cannot_start_second_live_worker(self):
+        from unittest.mock import patch
+        import threading
+        import time
+
+        started = threading.Event()
+        release = threading.Event()
+
+        def blocking_main():
+            started.set()
+            release.wait(timeout=5)
+
+        with patch('backend.crawler.main', blocking_main):
+            first = self.client.post(
+                '/api/admin/crawls/start',
+                headers={'X-Admin-Token': 'test-admin-token'},
+                json={},
+            )
+            self.assertEqual(first.status_code, 202)
+            self.assertTrue(started.wait(2))
+
+            forced = self.client.post(
+                '/api/admin/crawls/start',
+                headers={'X-Admin-Token': 'test-admin-token'},
+                json={'force': True},
+            )
+            self.assertEqual(forced.status_code, 409)
+            body = forced.get_json()
+            self.assertTrue(body.get('worker_running'))
+            self.assertFalse(body.get('force_allowed'))
+            release.set()
+            time.sleep(0.05)
+
+    def test_admin_force_crawl_clears_stale_db_run(self):
+        from unittest.mock import patch
+        import time
+
+        stale_id = self.storage.start_crawl_run(workers=1)
+        started = {'called': False}
+
+        def fake_main():
+            started['called'] = True
+
+        with patch('backend.crawler.main', fake_main):
+            forced = self.client.post(
+                '/api/admin/crawls/start',
+                headers={'X-Admin-Token': 'test-admin-token'},
+                json={'force': True},
+            )
+            self.assertEqual(forced.status_code, 202)
+            for _ in range(50):
+                if started['called']:
+                    break
+                time.sleep(0.02)
+            self.assertTrue(started['called'])
+
+        stale = self.storage.get_crawl_run(stale_id)
+        self.assertEqual(stale['status'], 'failed')
 
     def test_failed_crawl_records_error(self):
         run_id = self.storage.start_crawl_run()

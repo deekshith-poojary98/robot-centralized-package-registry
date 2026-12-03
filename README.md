@@ -195,7 +195,7 @@ Collections in `MONGODB_DB` (default `rf_registry`):
 
 ## Development notes
 
-- Crawler debug dumps (`debug_packages_*.json`) are gitignored; useful locally when diagnosing skips.
+- Crawler debug dumps are **off by default**. Set `CRAWL_WRITE_DEBUG=1` only when you need a local `debug_packages_*.json` (gitignored).
 - Rate limiting and retries live in `pypi_scanner.py` / the crawler worker pool.
 - Tests: `python -m unittest discover -s tests` (uses `mongomock`; no Atlas required for unit tests).
 

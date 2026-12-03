@@ -244,6 +244,40 @@ class AdminAndFlagsTest(unittest.TestCase):
         self.assertEqual(after['description'], 'Corrected description')
         self.assertEqual(after['version'], '2.0.0')
 
+    def test_admin_edit_flag_rejects_invalid_category_without_mutating(self):
+        original = self.storage.get_library_by_name('robotframework-demo')
+        created = self.client.post('/api/flags', json={
+            'package_name': 'robotframework-demo',
+            'reason': 'wrong_metadata',
+            'comment': 'Bad category attempt',
+        }).get_json()['flag']
+
+        response = self.client.post(
+            f"/api/admin/flags/{created['id']}/edit",
+            headers=self._admin_headers(),
+            json={
+                'description': 'Should not be saved',
+                'primary_category': 'not-a-real-category',
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        after = self.storage.get_library_by_name('robotframework-demo')
+        self.assertEqual(after['description'], original['description'])
+        self.assertIsNotNone(self.storage.get_flag(created['id']))
+
+    def test_admin_create_rejects_invalid_category_before_insert(self):
+        response = self.client.post(
+            '/api/admin/libraries',
+            headers=self._admin_headers(),
+            json={
+                'name': 'robotframework-bad-cat',
+                'description': 'Should not be created',
+                'primary_category': 'not-a-real-category',
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertIsNone(self.storage.get_library_by_name('robotframework-bad-cat'))
+
     def test_admin_clear_field_locks(self):
         self.storage.set_field_locks('robotframework-demo', ['description', 'license'])
         cleared = self.client.put(

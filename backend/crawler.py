@@ -103,9 +103,18 @@ def main():
 
     scanner = PyPIScanner(rate_limit_delay=1.0)
 
-    debug_file = f"debug_packages_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+    # Off by default — debug dumps are large and fill disk on servers.
+    # Opt in with CRAWL_WRITE_DEBUG=1 (or true/yes).
+    write_debug = os.getenv('CRAWL_WRITE_DEBUG', '').strip().lower() in (
+        '1', 'true', 'yes',
+    )
+    debug_file = None
     debug_data = []
     debug_lock = Lock()
+    if write_debug:
+        debug_file = (
+            f"debug_packages_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        )
 
     try:
         tracker.set_phase(
@@ -195,12 +204,13 @@ def main():
                         with failed_downloads_lock:
                             failed_downloads.append(package_name)
 
-                    with debug_lock:
-                        debug_data.append({
-                            'package_name': package_name,
-                            'fetched_at': datetime.now().isoformat(),
-                            'package_info': package_info,
-                        })
+                    if write_debug:
+                        with debug_lock:
+                            debug_data.append({
+                                'package_name': package_name,
+                                'fetched_at': datetime.now().isoformat(),
+                                'package_info': package_info,
+                            })
 
                     is_rf_library = worker_detector.detect_from_metadata(package_info)
                     confidence = worker_detector.get_confidence_score(package_info)
@@ -495,35 +505,38 @@ def main():
                 download_retries_failed=download_retries_failed,
             )
 
-        tracker.set_phase('finalizing', 'Writing debug artifact and summarizing run')
-        try:
-            with open(debug_file, 'w', encoding='utf-8') as f:
-                json.dump(
-                    {
-                        'metadata': {
-                            'crawl_run_id': run_id,
-                            'crawl_date': datetime.now().isoformat(),
-                            'total_packages_analyzed': len(potential_packages),
-                            'rf_libraries_detected': final_detected,
-                            'skipped': final_skipped,
-                            'failed_downloads_retried': download_retries,
+        tracker.set_phase('finalizing', 'Summarizing crawl run')
+        if write_debug and debug_file:
+            try:
+                with open(debug_file, 'w', encoding='utf-8') as f:
+                    json.dump(
+                        {
+                            'metadata': {
+                                'crawl_run_id': run_id,
+                                'crawl_date': datetime.now().isoformat(),
+                                'total_packages_analyzed': len(potential_packages),
+                                'rf_libraries_detected': final_detected,
+                                'skipped': final_skipped,
+                                'failed_downloads_retried': download_retries,
+                            },
+                            'packages': debug_data,
                         },
-                        'packages': debug_data,
-                    },
-                    f,
-                    indent=2,
-                    ensure_ascii=False,
+                        f,
+                        indent=2,
+                        ensure_ascii=False,
+                    )
+                print(f"\n📄 Debug data saved to: {debug_file}")
+                tracker.update_counts(debug_file=debug_file)
+                tracker.log(f'Debug data saved to {debug_file}', phase='finalizing')
+            except Exception as e:
+                print(f"\n⚠️  Could not save debug file: {e}")
+                tracker.log(
+                    f'Could not save debug file: {e}',
+                    level='warning',
+                    phase='finalizing',
                 )
-            print(f"\n📄 Debug data saved to: {debug_file}")
-            tracker.update_counts(debug_file=debug_file)
-            tracker.log(f'Debug data saved to {debug_file}', phase='finalizing')
-        except Exception as e:
-            print(f"\n⚠️  Could not save debug file: {e}")
-            tracker.log(
-                f'Could not save debug file: {e}',
-                level='warning',
-                phase='finalizing',
-            )
+        else:
+            tracker.log('Debug file writing disabled (CRAWL_WRITE_DEBUG off)', phase='finalizing')
 
         library_count_after = storage.get_library_count()
         summary = {

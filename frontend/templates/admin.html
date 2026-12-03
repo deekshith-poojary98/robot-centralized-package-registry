@@ -114,6 +114,11 @@ python app.py</pre>
                     <p class="admin-kpi__value" id="kpi-packages">—</p>
                 </article>
             </div>
+            <div class="admin-crawl-banner" id="crawl-running-banner" hidden role="status" aria-live="polite">
+                <span class="admin-crawl-banner__pulse" aria-hidden="true"></span>
+                <p class="admin-crawl-banner__text" id="crawl-running-text">A crawl is running…</p>
+                <button type="button" class="btn btn--small" id="crawl-running-goto">View crawl</button>
+            </div>
         </div>
 
         <div class="admin-nav" role="tablist" aria-label="Admin sections">
@@ -193,11 +198,12 @@ python app.py</pre>
                 <div>
                     <h2>Crawl history</h2>
                     <p class="admin-panel__desc">
-                        Progress, counters, skipped packages, and event logs for each
-                        <code>python backend/crawler.py</code> run.
+                        Start a PyPI crawl from here, or run <code>python backend/crawler.py</code> locally.
+                        Progress, counters, and event logs appear below.
                     </p>
                 </div>
                 <div class="admin-toolbar">
+                    <button type="button" class="btn btn--primary btn--small" id="start-crawl">Run crawler</button>
                     <label class="admin-auto-refresh">
                         <input type="checkbox" id="crawls-auto-refresh" checked>
                         Auto-refresh

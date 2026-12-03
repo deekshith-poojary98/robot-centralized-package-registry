@@ -4,8 +4,10 @@
     const els = {};
     let selectedCrawlId = null;
     let crawlsRefreshTimer = null;
+    let crawlStatusTimer = null;
     let activeTab = 'submissions';
     let categoryOptions = [];
+    let crawlIsRunning = false;
 
     function $(id) {
         return document.getElementById(id);
@@ -16,6 +18,12 @@
         const div = document.createElement('div');
         div.textContent = String(text);
         return div.innerHTML;
+    }
+
+    function safeHttpUrl(url) {
+        const value = String(url || '').trim();
+        if (!/^https?:\/\//i.test(value)) return '';
+        return value;
     }
 
     let statusTimer = null;
@@ -65,6 +73,82 @@
         return 'badge badge--muted';
     }
 
+    function updateCrawlRunningUI(crawlsData) {
+        const active = (crawlsData && crawlsData.active) || null;
+        const workerRunning = Boolean(crawlsData && crawlsData.worker_running);
+        const latest = (crawlsData && (crawlsData.latest || (crawlsData.runs || [])[0])) || null;
+        const busy = Boolean(active) || workerRunning
+            || (latest && String(latest.status || '').toLowerCase() === 'running');
+        crawlIsRunning = busy;
+
+        if (els.startCrawl) {
+            els.startCrawl.disabled = busy;
+            els.startCrawl.textContent = busy ? 'Crawl running…' : 'Run crawler';
+        }
+
+        if (els.kpiCrawl) {
+            if (active) {
+                const phase = active.current_phase || 'running';
+                const progress = active.packages_discovered
+                    ? `${active.packages_processed || 0}/${active.packages_discovered}`
+                    : `${active.packages_processed || 0}`;
+                els.kpiCrawl.textContent = `#${active.id} · running · ${phase} · ${progress}`;
+            } else if (latest) {
+                els.kpiCrawl.textContent = `#${latest.id} · ${latest.status || 'unknown'}`;
+            } else {
+                els.kpiCrawl.textContent = 'None yet';
+            }
+        }
+
+        if (els.crawlRunningBanner) {
+            els.crawlRunningBanner.hidden = !busy;
+            if (busy && els.crawlRunningText) {
+                if (active) {
+                    const phase = active.current_phase || 'running';
+                    const progress = active.packages_discovered
+                        ? `${active.packages_processed || 0}/${active.packages_discovered}`
+                        : `${active.packages_processed || 0}`;
+                    els.crawlRunningText.textContent = (
+                        `Crawl #${active.id} is running (${phase}, ${progress} packages). `
+                        + 'Safe to close or reload this page — it continues on the server.'
+                    );
+                } else {
+                    els.crawlRunningText.textContent = (
+                        'A crawl worker is running on the server. '
+                        + 'Safe to close or reload this page.'
+                    );
+                }
+            }
+        }
+
+        if (busy) {
+            startCrawlStatusPolling();
+        } else {
+            stopCrawlStatusPolling();
+        }
+    }
+
+    function startCrawlStatusPolling() {
+        if (crawlStatusTimer) return;
+        crawlStatusTimer = window.setInterval(async () => {
+            try {
+                const data = await api('/api/admin/crawls?limit=1');
+                updateCrawlRunningUI(data);
+                if (activeTab === 'crawls') {
+                    loadCrawls({ silent: true });
+                }
+            } catch (_) {
+                // Keep polling; transient errors shouldn't clear the banner.
+            }
+        }, 5000);
+    }
+
+    function stopCrawlStatusPolling() {
+        if (!crawlStatusTimer) return;
+        window.clearInterval(crawlStatusTimer);
+        crawlStatusTimer = null;
+    }
+
     async function refreshOverview() {
         try {
             const [subs, flags, feedback, crawls, packages] = await Promise.all([
@@ -77,17 +161,12 @@
             const openSubs = subs.count ?? (subs.submissions || []).length;
             const openFlags = flags.count ?? (flags.flags || []).length;
             const openFeedback = feedback.count ?? (feedback.feedback || []).length;
-            const latest = (crawls.runs || [])[0];
             const packageTotal = packages.total ?? (packages.libraries || []).length;
 
             if (els.kpiSubmissions) els.kpiSubmissions.textContent = String(openSubs);
             if (els.kpiFlags) els.kpiFlags.textContent = String(openFlags);
             if (els.kpiPackages) els.kpiPackages.textContent = Number(packageTotal).toLocaleString();
-            if (els.kpiCrawl) {
-                els.kpiCrawl.textContent = latest
-                    ? `#${latest.id} · ${latest.status || 'unknown'}`
-                    : 'None yet';
-            }
+            updateCrawlRunningUI(crawls);
             setTabCount('tab-count-submissions', openSubs);
             setTabCount('tab-count-flags', openFlags);
             setTabCount('tab-count-feedback', openFeedback);
@@ -108,7 +187,11 @@
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
-            throw new Error(data.error || `Request failed (${response.status})`);
+            const error = new Error(data.error || `Request failed (${response.status})`);
+            error.status = response.status;
+            error.payload = data;
+            error.forceAllowed = Boolean(data.force_allowed);
+            throw error;
         }
         return data;
     }
@@ -264,14 +347,17 @@
         try {
             const data = await api('/api/admin/crawls?limit=50');
             const runs = data.runs || [];
+            updateCrawlRunningUI(data);
             if (!runs.length) {
                 els.crawlsList.innerHTML = emptyState(
-                    'No crawl runs yet. Start one with python backend/crawler.py'
+                    'No crawl runs yet. Click “Run crawler” to start one.'
                 );
                 els.crawlDetail.innerHTML = emptyState('Select a crawl run to inspect details.');
                 return;
             }
-            if (!selectedCrawlId && runs[0]) {
+            if (data.active && data.active.id) {
+                selectedCrawlId = data.active.id;
+            } else if (!selectedCrawlId && runs[0]) {
                 selectedCrawlId = runs[0].id;
             }
             els.crawlsList.innerHTML = runs.map((run) => {
@@ -448,8 +534,8 @@
                         <div class="admin-item__meta">
                             <span>${escapeHtml(formatWhen(item.created_at))}</span>
                             ${item.email ? `<span>${escapeHtml(item.email)}</span>` : ''}
-                            ${item.page_url
-                                ? `<a href="${escapeHtml(item.page_url)}" target="_blank" rel="noopener noreferrer">Page</a>`
+                            ${safeHttpUrl(item.page_url)
+                                ? `<a href="${escapeHtml(safeHttpUrl(item.page_url))}" target="_blank" rel="noopener noreferrer">Page</a>`
                                 : ''}
                         </div>
                     </div>
@@ -771,6 +857,59 @@
             });
         }
         els.refreshCrawls.addEventListener('click', () => loadCrawls());
+        if (els.crawlRunningGoto) {
+            els.crawlRunningGoto.addEventListener('click', () => switchTab('crawls'));
+        }
+        if (els.startCrawl) {
+            els.startCrawl.addEventListener('click', async () => {
+                if (!window.confirm(
+                    'Start a full PyPI crawl? This can take a long time and uses API rate limits.'
+                )) {
+                    return;
+                }
+                els.startCrawl.disabled = true;
+                els.startCrawl.textContent = 'Starting…';
+                try {
+                    await api('/api/admin/crawls/start', {
+                        method: 'POST',
+                        body: JSON.stringify({}),
+                    });
+                    setStatus('Crawl started — watch progress below', 'success');
+                    if (els.crawlsAutoRefresh && !els.crawlsAutoRefresh.checked) {
+                        els.crawlsAutoRefresh.checked = true;
+                    }
+                    startCrawlsAutoRefresh();
+                    window.setTimeout(() => loadCrawls(), 800);
+                } catch (error) {
+                    const canForce = Boolean(error && error.forceAllowed);
+                    if (canForce) {
+                        const force = window.confirm(
+                            `${error.message}\n\nMark the stuck run as failed and start a new crawl?`
+                        );
+                        if (force) {
+                            try {
+                                await api('/api/admin/crawls/start', {
+                                    method: 'POST',
+                                    body: JSON.stringify({ force: true }),
+                                });
+                                setStatus('Forced new crawl started', 'success');
+                                startCrawlsAutoRefresh();
+                                window.setTimeout(() => loadCrawls(), 800);
+                                return;
+                            } catch (forceError) {
+                                setStatus(forceError.message, 'error');
+                            }
+                        } else {
+                            setStatus(error.message, 'error');
+                        }
+                    } else {
+                        setStatus(error.message, 'error');
+                    }
+                    els.startCrawl.disabled = false;
+                    els.startCrawl.textContent = 'Run crawler';
+                }
+            });
+        }
         els.crawlsAutoRefresh.addEventListener('change', () => {
             if (els.crawlsAutoRefresh.checked && activeTab === 'crawls') {
                 startCrawlsAutoRefresh();
@@ -1058,6 +1197,10 @@
         els.crawlsList = $('crawls-list');
         els.crawlDetail = $('crawl-detail');
         els.refreshCrawls = $('refresh-crawls');
+        els.startCrawl = $('start-crawl');
+        els.crawlRunningBanner = $('crawl-running-banner');
+        els.crawlRunningText = $('crawl-running-text');
+        els.crawlRunningGoto = $('crawl-running-goto');
         els.crawlsAutoRefresh = $('crawls-auto-refresh');
         els.packageSearch = $('package-search');
         els.packagesList = $('packages-list');

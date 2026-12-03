@@ -182,6 +182,44 @@
     line-height: 1.15;
 }
 
+.admin-crawl-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--accent-soft, #ccfbf1) 70%, var(--bg));
+}
+
+.admin-crawl-banner[hidden] {
+    display: none !important;
+}
+
+.admin-crawl-banner__pulse {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--accent, #0f766e);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+    animation: admin-crawl-pulse 1.4s ease-out infinite;
+}
+
+.admin-crawl-banner__text {
+    margin: 0;
+    flex: 1 1 12rem;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@keyframes admin-crawl-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    70% { box-shadow: 0 0 0 8px transparent; }
+    100% { box-shadow: 0 0 0 0 transparent; }
+}
+
 .admin-kpi__value--sm {
     font-size: 1rem;
     font-weight: 650;

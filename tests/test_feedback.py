@@ -48,6 +48,28 @@ class FeedbackTest(unittest.TestCase):
         })
         self.assertEqual(response.status_code, 400)
 
+    def test_public_feedback_rejects_javascript_page_url(self):
+        response = self.client.post('/api/feedback', json={
+            'type': 'bug',
+            'message': 'XSS probe',
+            'page_url': "javascript:alert('xss')",
+        })
+        self.assertEqual(response.status_code, 201)
+        body = response.get_json()['feedback']
+        self.assertIsNone(body.get('page_url'))
+
+    def test_public_feedback_keeps_https_page_url(self):
+        response = self.client.post('/api/feedback', json={
+            'type': 'suggestion',
+            'message': 'Real page',
+            'page_url': 'https://example.com/registry?q=1',
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.get_json()['feedback']['page_url'],
+            'https://example.com/registry?q=1',
+        )
+
     def test_admin_list_and_resolve_feedback(self):
         created = self.client.post('/api/feedback', json={
             'type': 'suggestion',
