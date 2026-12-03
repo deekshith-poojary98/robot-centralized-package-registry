@@ -8,6 +8,7 @@ PyPI's HTML search UI is blocked by a Fastly client challenge, so scraping
 
 from __future__ import annotations
 
+import re
 import time
 import traceback
 from typing import Any, ClassVar, cast
@@ -195,7 +196,9 @@ class PyPIScanner:
                 for key, value in cast(dict[Any, Any], raw_project_urls).items():
                     if value is not None:
                         project_urls[str(key)] = str(value)
-            home_page = str(info.get("home_page") or "")
+            home_page = str(info.get("home_page") or "").strip()
+            if home_page.lower() in {"unknown", "none", "n/a"}:
+                home_page = ""
 
             candidates: list[str] = list(project_urls.values())
             if home_page:
@@ -209,37 +212,17 @@ class PyPIScanner:
             if not summary:
                 summary = "No description available"
 
-            license_text = str(info.get("license") or "").strip()
-            if license_text and len(license_text) > 100:
-                if "Apache License" in license_text or "Apache-2.0" in license_text:
-                    license_text = "Apache License 2.0"
-                elif "MIT License" in license_text or "MIT" in license_text:
-                    license_text = "MIT License"
-                elif "BSD License" in license_text or "BSD" in license_text:
-                    license_text = "BSD License"
-                elif "GPL" in license_text:
-                    if "GPL-3" in license_text or "GPLv3" in license_text:
-                        license_text = "GPL-3.0"
-                    elif "GPL-2" in license_text or "GPLv2" in license_text:
-                        license_text = "GPL-2.0"
-                    else:
-                        license_text = "GPL"
-                elif "LGPL" in license_text:
-                    license_text = "LGPL"
-                elif "Mozilla Public License" in license_text or "MPL" in license_text:
-                    license_text = "MPL-2.0"
-                else:
-                    first_line = license_text.split("\n")[0].strip()
-                    if len(first_line) <= 50:
-                        license_text = first_line
-                    else:
-                        license_text = license_text[:50].strip() + "..."
-
             # Lightweight classification signals (no full README body).
             classifiers = info.get("classifiers") or []
             if not isinstance(classifiers, list):
                 classifiers = []
             classifiers = [str(c) for c in classifiers if c]
+
+            license_text = self._normalize_license(
+                info.get("license"),
+                info.get("license_expression"),
+                classifiers,
+            )
 
             keywords_raw = info.get("keywords") or ""
             if isinstance(keywords_raw, list):
@@ -297,12 +280,104 @@ class PyPIScanner:
             print(f"  📋 Traceback: {traceback.format_exc()}")
             return None
 
+    @staticmethod
+    def _normalize_license(
+        license_field: Any,
+        license_expression: Any = None,
+        classifiers: list[str] | None = None,
+    ) -> str:
+        """
+        Prefer short SPDX-ish labels from license_expression / license / classifiers.
+        """
+        candidates: list[str] = []
+        for raw in (license_expression, license_field):
+            text = str(raw or "").strip()
+            if text:
+                candidates.append(text)
+
+        for clf in classifiers or []:
+            if clf.lower().startswith("license ::"):
+                # "License :: OSI Approved :: Apache Software License"
+                parts = [p.strip() for p in clf.split("::")]
+                if parts:
+                    candidates.append(parts[-1])
+
+        if not candidates:
+            return ""
+
+        # Prefer the shortest non-empty candidate that still looks like a label.
+        primary = min(candidates, key=len)
+
+        def shorten(license_text: str) -> str:
+            compact = license_text.strip()
+            upper = compact.upper()
+            if "APACHE" in upper or "Apache-2.0" in compact:
+                return "Apache-2.0"
+            if re.search(r"\bMIT\b", compact, re.I):
+                return "MIT"
+            if "BSD" in upper:
+                return "BSD"
+            if "LGPL" in upper:
+                return "LGPL"
+            if "AGPL" in upper:
+                return "AGPL"
+            if re.search(r"(?<![LA])GPL", upper):
+                if "GPL-3" in upper or "GPLV3" in upper or "GPL 3" in upper:
+                    return "GPL-3.0"
+                if "GPL-2" in upper or "GPLV2" in upper or "GPL 2" in upper:
+                    return "GPL-2.0"
+                return "GPL"
+            if "MOZILLA" in upper or re.search(r"\bMPL\b", upper):
+                return "MPL-2.0"
+            if len(compact) > 100:
+                first_line = compact.split("\n")[0].strip()
+                if len(first_line) <= 50:
+                    return first_line
+                return compact[:50].strip() + "..."
+            return compact
+
+        return shorten(primary)
+
+    @staticmethod
+    def _sum_overall_downloads(overall_data_raw: Any) -> int:
+        """
+        Sum pypistats /overall rows for the without_mirrors series only.
+
+        The API returns both with_mirrors and without_mirrors daily rows. Adding
+        both series double-counts downloads (~2×). Prefer without_mirrors; fall
+        back to with_mirrors only when that series is absent.
+        """
+        if not isinstance(overall_data_raw, list):
+            return 0
+
+        by_category: dict[str, int] = {}
+        uncategorized = 0
+        for row in cast(list[Any], overall_data_raw):
+            if not isinstance(row, dict):
+                continue
+            row_data = cast(dict[str, Any], row)
+            downloads = int(row_data.get("downloads", 0) or 0)
+            category = str(row_data.get("category") or "").strip().lower()
+            if not category:
+                uncategorized += downloads
+                continue
+            by_category[category] = by_category.get(category, 0) + downloads
+
+        if "without_mirrors" in by_category:
+            return by_category["without_mirrors"]
+        if "with_mirrors" in by_category:
+            return by_category["with_mirrors"]
+        return uncategorized
+
     def _get_download_stats(
         self, package_name: str, retry_on_rate_limit: bool = False
     ) -> dict[str, int | None] | None:
         """
         Get download statistics for a package from pypistats.org API.
-        Returns overall (lifetime), last_month, and last_week downloads.
+
+        ``overall`` is the sum of the without_mirrors daily series (typically
+        ~180 days of history — not true lifetime). Also returns last_month and
+        last_week from the recent endpoint.
 
         Args:
             package_name: Name of the package
@@ -311,8 +386,13 @@ class PyPIScanner:
         Returns:
             Dictionary with 'overall', 'last_month', 'last_week' or None if unavailable
         """
+        # pypistats package paths are lowercase; mixed-case names 404.
+        stats_name = str(package_name or "").strip().lower()
+        if not stats_name:
+            return None
+
         try:
-            recent_url = self.PYPI_STATS_RECENT_API.format(package=package_name)
+            recent_url = self.PYPI_STATS_RECENT_API.format(package=stats_name)
             recent_resp = self.session.get(recent_url, timeout=10)
 
             if recent_resp.status_code == 404:
@@ -320,7 +400,7 @@ class PyPIScanner:
 
             if recent_resp.status_code == 429:
                 if retry_on_rate_limit:
-                    raise requests.exceptions.HTTPError(f"429 Rate Limited: {package_name}")
+                    raise requests.exceptions.HTTPError(f"429 Rate Limited: {stats_name}")
                 print(f"  ⚠️  Downloads rate limited for '{package_name}', will retry later")
                 return None
 
@@ -330,7 +410,7 @@ class PyPIScanner:
             last_month = int(recent_data.get("last_month", 0) or 0)
             last_week = int(recent_data.get("last_week", 0) or 0)
 
-            overall_url = self.PYPI_STATS_OVERALL_API.format(package=package_name)
+            overall_url = self.PYPI_STATS_OVERALL_API.format(package=stats_name)
             overall_resp = self.session.get(overall_url, timeout=10)
 
             overall_count: int | None
@@ -339,7 +419,7 @@ class PyPIScanner:
                 overall_count = None
             elif overall_resp.status_code == 429:
                 if retry_on_rate_limit:
-                    raise requests.exceptions.HTTPError(f"429 Rate Limited: {package_name}")
+                    raise requests.exceptions.HTTPError(f"429 Rate Limited: {stats_name}")
                 print(
                     f"  ⚠️  Overall downloads rate limited for '{package_name}', "
                     f"keeping recent stats"
@@ -349,12 +429,7 @@ class PyPIScanner:
                 overall_resp.raise_for_status()
                 overall_payload: dict[str, Any] = overall_resp.json()
                 overall_data_raw: Any = overall_payload.get("data", []) or []
-                overall_count = 0
-                if isinstance(overall_data_raw, list):
-                    for row in cast(list[Any], overall_data_raw):
-                        if isinstance(row, dict):
-                            row_data = cast(dict[str, Any], row)
-                            overall_count += int(row_data.get("downloads", 0) or 0)
+                overall_count = self._sum_overall_downloads(overall_data_raw)
 
             stats: dict[str, int | None] = {
                 "overall": overall_count,

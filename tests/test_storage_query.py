@@ -130,6 +130,32 @@ class StorageQueryTest(unittest.TestCase):
         self.assertEqual(names, ['robotframework-requests'])
         self.assertNotIn('mystery-rf-tool', names)
 
+    def test_gpl_filter_excludes_lgpl(self):
+        self.assertTrue(self.storage.add_library({
+            'name': 'robotframework-gpl-lib',
+            'version': '1.0.0',
+            'description': 'GPL licensed',
+            'license': 'GPL-3.0',
+            'home_page': '',
+            'pypi_url': 'https://pypi.org/project/robotframework-gpl-lib/',
+            'confidence_score': 0.5,
+            'downloads_total': 1,
+        }))
+        self.assertTrue(self.storage.add_library({
+            'name': 'robotframework-lgpl-lib',
+            'version': '1.0.0',
+            'description': 'LGPL licensed',
+            'license': 'LGPL',
+            'home_page': '',
+            'pypi_url': 'https://pypi.org/project/robotframework-lgpl-lib/',
+            'confidence_score': 0.5,
+            'downloads_total': 1,
+        }))
+        result = self.storage.query_libraries(license_filter='GPL')
+        names = [lib['name'] for lib in result['libraries']]
+        self.assertIn('robotframework-gpl-lib', names)
+        self.assertNotIn('robotframework-lgpl-lib', names)
+
     def test_missing_python_excluded(self):
         result = self.storage.query_libraries(python_version='3.8')
         names = [lib['name'] for lib in result['libraries']]

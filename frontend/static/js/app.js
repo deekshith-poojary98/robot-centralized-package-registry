@@ -57,6 +57,20 @@
         return Number(num).toLocaleString();
     }
 
+    function isExternalHomepage(url) {
+        if (!url || typeof url !== 'string') return false;
+        const trimmed = url.trim();
+        if (!trimmed) return false;
+        const lower = trimmed.toLowerCase();
+        if (lower === 'unknown' || lower === 'none' || lower === 'n/a') return false;
+        try {
+            const parsed = new URL(trimmed);
+            return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+        } catch (e) {
+            return false;
+        }
+    }
+
     const META_ICONS = {
         total: '<path stroke-linecap="round" stroke-linejoin="round" d="M4 19V5m4 14V9m4 10V3m4 16v-8m4 8V7"/>',
         month: '<path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3M5 11h14M6 5h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7a2 2 0 012-2z"/>',
@@ -99,9 +113,16 @@
             if (diffDays <= 1) return 'Today';
             if (diffDays === 2) return 'Yesterday';
             if (diffDays < 7) return `${diffDays} days ago`;
-            if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-            if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-            return `${Math.floor(diffDays / 365)} years ago`;
+            if (diffDays < 30) {
+                const weeks = Math.floor(diffDays / 7);
+                return weeks === 1 ? '1 week ago' : `${weeks} weeks ago`;
+            }
+            if (diffDays < 365) {
+                const months = Math.floor(diffDays / 30);
+                return months === 1 ? '1 month ago' : `${months} months ago`;
+            }
+            const years = Math.floor(diffDays / 365);
+            return years === 1 ? '1 year ago' : `${years} years ago`;
         } catch (e) {
             return null;
         }
@@ -319,7 +340,7 @@
 
             const metaParts = [];
             if (downloadsTotal) {
-                metaParts.push(metaItem('total', 'Total', downloadsTotal));
+                metaParts.push(metaItem('total', 'Tracked', downloadsTotal));
             }
             if (downloadsMonth) {
                 metaParts.push(metaItem('month', 'Last month', downloadsMonth));
@@ -353,7 +374,7 @@
                 actions.push(
                     `<a class="library-row__action" href="${escapeHtml(lib.github_url)}" target="_blank" rel="noopener noreferrer" title="Open on GitHub">${actionIcon('github')}<span>GitHub</span></a>`
                 );
-            } else if (lib.homepage && lib.homepage !== lib.pypi_url) {
+            } else if (isExternalHomepage(lib.homepage) && lib.homepage !== lib.pypi_url) {
                 actions.push(
                     `<a class="library-row__action" href="${escapeHtml(lib.homepage)}" target="_blank" rel="noopener noreferrer" title="Open homepage">${actionIcon('homepage')}<span>Home</span></a>`
                 );
