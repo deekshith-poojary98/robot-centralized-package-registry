@@ -933,12 +933,31 @@
         return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     }
 
+    function syncFavicon(theme) {
+        const icons = window.__rfFavicons;
+        if (!icons) return;
+        const href = theme === 'dark' ? icons.dark : icons.light;
+        if (!href) return;
+        let link = document.getElementById('site-favicon');
+        if (!link) {
+            link = document.createElement('link');
+            link.id = 'site-favicon';
+            link.rel = 'icon';
+            link.type = 'image/svg+xml';
+            document.head.appendChild(link);
+        }
+        if (link.getAttribute('href') !== href) {
+            link.setAttribute('href', href);
+        }
+    }
+
     function applyTheme(theme) {
         const next = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
         try {
             localStorage.setItem(THEME_KEY, next);
         } catch (e) { /* ignore */ }
+        syncFavicon(next);
         if (els.themeToggle) {
             const toDark = next === 'light';
             els.themeToggle.setAttribute(

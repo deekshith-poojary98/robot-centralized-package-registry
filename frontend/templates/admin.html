@@ -6,16 +6,25 @@
     <title>Admin · RF Library Registry</title>
     <script>
         (function () {
+            var theme = 'light';
             try {
                 var key = 'rf-registry-theme';
                 var stored = localStorage.getItem(key);
-                var theme = stored === 'light' || stored === 'dark'
+                theme = stored === 'light' || stored === 'dark'
                     ? stored
                     : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-                document.documentElement.setAttribute('data-theme', theme);
-            } catch (e) {
-                document.documentElement.setAttribute('data-theme', 'light');
-            }
+            } catch (e) { /* keep light */ }
+            document.documentElement.setAttribute('data-theme', theme);
+            window.__rfFavicons = {
+                light: "{{ url_for('static', filename='img/robot-framework.svg') }}",
+                dark: "{{ url_for('static', filename='img/robot-framework-dark.svg') }}"
+            };
+            var link = document.createElement('link');
+            link.id = 'site-favicon';
+            link.rel = 'icon';
+            link.type = 'image/svg+xml';
+            link.href = window.__rfFavicons[theme] || window.__rfFavicons.light;
+            document.head.appendChild(link);
         })();
     </script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
