@@ -886,12 +886,19 @@ class Storage:
             clauses.append({
                 'license': {'$not': re.compile(r'^\s*unknown\s*$', re.I)}
             })
-            clauses.append({
-                'license': {
-                    '$regex': re.escape(license_filter),
-                    '$options': 'i',
-                }
-            })
+            # "GPL" must not match LGPL/AGPL (substring false positives).
+            if license_filter.strip().upper() == 'GPL':
+                clauses.append({'license': {'$regex': 'GPL', '$options': 'i'}})
+                clauses.append({
+                    'license': {'$not': re.compile(r'LGPL|AGPL', re.I)}
+                })
+            else:
+                clauses.append({
+                    'license': {
+                        '$regex': re.escape(license_filter),
+                        '$options': 'i',
+                    }
+                })
 
         if has_github == 'yes':
             clauses.append({

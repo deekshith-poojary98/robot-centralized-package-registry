@@ -62,6 +62,61 @@ class DownloadStatsTest(unittest.TestCase):
         stats = self.scanner._get_download_stats('demo-pkg')
         self.assertIsNone(stats)
 
+    def test_overall_sums_without_mirrors_only(self):
+        def fake_get(url, timeout=10):
+            if 'recent' in url:
+                return _Resp(200, {'data': {'last_month': 10, 'last_week': 2}})
+            return _Resp(200, {
+                'data': [
+                    {'category': 'with_mirrors', 'date': '2026-01-01', 'downloads': 100},
+                    {'category': 'without_mirrors', 'date': '2026-01-01', 'downloads': 40},
+                    {'category': 'with_mirrors', 'date': '2026-01-02', 'downloads': 50},
+                    {'category': 'without_mirrors', 'date': '2026-01-02', 'downloads': 20},
+                ]
+            })
+
+        self.scanner.session.get = fake_get  # type: ignore[method-assign]
+        stats = self.scanner._get_download_stats('Demo-Pkg')
+        self.assertIsNotNone(stats)
+        assert stats is not None
+        self.assertEqual(stats['overall'], 60)
+        self.assertEqual(stats['last_month'], 10)
+
+    def test_overall_fallback_with_mirrors_when_without_missing(self):
+        rows = [
+            {'category': 'with_mirrors', 'downloads': 11},
+            {'category': 'with_mirrors', 'downloads': 9},
+        ]
+        self.assertEqual(PyPIScanner._sum_overall_downloads(rows), 20)
+
+    def test_stats_api_uses_lowercase_package_name(self):
+        seen = []
+
+        def fake_get(url, timeout=10):
+            seen.append(url)
+            if 'recent' in url:
+                return _Resp(200, {'data': {'last_month': 1, 'last_week': 1}})
+            return _Resp(200, {'data': []})
+
+        self.scanner.session.get = fake_get  # type: ignore[method-assign]
+        self.scanner._get_download_stats('robotframework-PuppeteerLibrary')
+        self.assertTrue(any('robotframework-puppeteerlibrary' in u for u in seen))
+        self.assertFalse(any('PuppeteerLibrary' in u for u in seen))
+
+    def test_normalize_license_from_expression_and_classifier(self):
+        self.assertEqual(
+            PyPIScanner._normalize_license(
+                '',
+                'Apache-2.0',
+                ['License :: OSI Approved :: Apache Software License'],
+            ),
+            'Apache-2.0',
+        )
+        self.assertEqual(
+            PyPIScanner._normalize_license('LGPL', None, []),
+            'LGPL',
+        )
+
 
 if __name__ == '__main__':
     unittest.main()
