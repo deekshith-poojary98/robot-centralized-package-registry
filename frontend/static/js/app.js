@@ -676,6 +676,58 @@
         }
     }
 
+    function openFeedbackDialog() {
+        if (!els.feedbackDialog) return;
+        if (els.feedbackType) els.feedbackType.value = 'suggestion';
+        if (els.feedbackMessage) els.feedbackMessage.value = '';
+        if (els.feedbackEmail) els.feedbackEmail.value = '';
+        if (els.feedbackStatus) els.feedbackStatus.textContent = '';
+        if (els.feedbackSubmit) els.feedbackSubmit.disabled = false;
+        if (typeof els.feedbackDialog.showModal === 'function') {
+            els.feedbackDialog.showModal();
+        }
+        if (els.feedbackMessage) els.feedbackMessage.focus();
+    }
+
+    function closeFeedbackDialog() {
+        if (!els.feedbackDialog) return;
+        if (els.feedbackDialog.open) els.feedbackDialog.close();
+    }
+
+    async function submitFeedback(event) {
+        event.preventDefault();
+        const type = (els.feedbackType && els.feedbackType.value) || 'suggestion';
+        const message = (els.feedbackMessage.value || '').trim();
+        const email = els.feedbackEmail ? (els.feedbackEmail.value || '').trim() : '';
+        if (!message) {
+            els.feedbackStatus.textContent = 'Please enter a short message.';
+            return;
+        }
+        els.feedbackSubmit.disabled = true;
+        els.feedbackStatus.textContent = 'Sending…';
+        try {
+            const response = await fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    type,
+                    message,
+                    email: email || undefined,
+                    page_url: window.location.href,
+                }),
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) {
+                throw new Error(data.error || 'Unable to send feedback');
+            }
+            els.feedbackStatus.textContent = 'Thanks — an admin will review this.';
+            setTimeout(closeFeedbackDialog, 800);
+        } catch (error) {
+            els.feedbackStatus.textContent = error.message || 'Unable to send feedback';
+            els.feedbackSubmit.disabled = false;
+        }
+    }
+
     async function loadStatsAndRankings() {
         try {
             const [trendingRes, topRes, recentRes] = await Promise.all([
@@ -812,6 +864,25 @@
             });
         }
 
+        if (els.feedbackOpen) {
+            els.feedbackOpen.addEventListener('click', openFeedbackDialog);
+        }
+        if (els.feedbackClose) {
+            els.feedbackClose.addEventListener('click', closeFeedbackDialog);
+        }
+        if (els.feedbackCancel) {
+            els.feedbackCancel.addEventListener('click', closeFeedbackDialog);
+        }
+        if (els.feedbackForm) {
+            els.feedbackForm.addEventListener('submit', submitFeedback);
+        }
+        if (els.feedbackDialog) {
+            els.feedbackDialog.addEventListener('cancel', (event) => {
+                event.preventDefault();
+                closeFeedbackDialog();
+            });
+        }
+
         els.browseLink.addEventListener('click', (event) => {
             event.preventDefault();
             setStatsPanelOpen(false);
@@ -938,6 +1009,16 @@
         els.submitSubmit = $('submit-submit');
         els.submitClose = $('submit-close');
         els.submitCancel = $('submit-cancel');
+        els.feedbackOpen = $('feedback-open');
+        els.feedbackDialog = $('feedback-dialog');
+        els.feedbackForm = $('feedback-form');
+        els.feedbackType = $('feedback-type');
+        els.feedbackMessage = $('feedback-message');
+        els.feedbackEmail = $('feedback-email');
+        els.feedbackStatus = $('feedback-status');
+        els.feedbackSubmit = $('feedback-submit');
+        els.feedbackClose = $('feedback-close');
+        els.feedbackCancel = $('feedback-cancel');
     }
 
     document.addEventListener('DOMContentLoaded', () => {

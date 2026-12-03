@@ -51,6 +51,7 @@ MAX_PER_PAGE = 100
 
 FLAG_REASONS = frozenset({
     'not_rf_library',
+    'wrong_classification',
     'wrong_metadata',
     'spam_or_malware',
     'other',
@@ -60,8 +61,44 @@ FLAG_STATUSES = frozenset({'open', 'dismissed', 'resolved_removed'})
 
 SUBMISSION_STATUSES = frozenset({'open', 'approved', 'rejected'})
 
+FEEDBACK_TYPES = frozenset({'bug', 'suggestion', 'other'})
+FEEDBACK_STATUSES = frozenset({'open', 'resolved'})
+
+# Metadata fields admins may lock so crawls do not overwrite them.
+# Category is protected separately via category_source=override.
+LOCKABLE_FIELDS = frozenset({
+    'version',
+    'description',
+    'author',
+    'license',
+    'homepage',
+    'pypi_url',
+    'github_url',
+    'requires_python',
+})
+
 # PyPI project names: letters, digits, and . _ - (normalized later by PyPI)
 PACKAGE_NAME_RE = re.compile(r'^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$')
+
+
+def normalize_locked_fields(fields: Optional[Any]) -> List[str]:
+    """Return a sorted unique list of known lockable field names."""
+    if not fields:
+        return []
+    if isinstance(fields, str):
+        raw = [part.strip() for part in fields.split(',')]
+    elif isinstance(fields, (list, tuple, set)):
+        raw = list(fields)
+    else:
+        return []
+    normalized: List[str] = []
+    for item in raw:
+        key = str(item or '').strip()
+        if key == 'home_page':
+            key = 'homepage'
+        if key in LOCKABLE_FIELDS and key not in normalized:
+            normalized.append(key)
+    return sorted(normalized)
 
 
 def _now_iso() -> str:
@@ -300,6 +337,10 @@ class Storage:
         return self.db['crawl_run_events']
 
     @property
+    def feedback(self) -> Collection:
+        return self.db['site_feedback']
+
+    @property
     def counters(self) -> Collection:
         return self.db['counters']
 
@@ -337,6 +378,10 @@ class Storage:
         )
         self.crawl_events.create_index(
             [('run_id', ASCENDING), ('id', ASCENDING)], name='idx_crawl_events_run'
+        )
+        self.feedback.create_index(
+            [('status', ASCENDING), ('created_at', DESCENDING)],
+            name='idx_feedback_status_created',
         )
 
     def _next_id(self, key: str) -> int:
@@ -545,7 +590,10 @@ class Storage:
             if existing:
                 previous = dict(existing)
                 merged = dict(existing)
+                locked = set(normalize_locked_fields(existing.get('admin_locked_fields')))
                 for key, value in incoming.items():
+                    if key == 'name' or key in locked:
+                        continue
                     if key in (
                         'github_url',
                         'last_update',
@@ -559,10 +607,12 @@ class Storage:
                     ):
                         if value is not None:
                             merged[key] = value
-                    elif key == 'name':
-                        continue
                     else:
                         merged[key] = value
+                # Keep locks as stored (admin-owned); never take them from crawl payload.
+                merged['admin_locked_fields'] = normalize_locked_fields(
+                    existing.get('admin_locked_fields')
+                )
                 merged['detected_at'] = existing.get('detected_at') or now
                 merged['updated_at'] = now
                 # Preserve prior category if classification cannot run / fails.
@@ -1160,6 +1210,14 @@ class Storage:
             'confidence_score',
         }
         fields = {k: v for k, v in updates.items() if k in allowed}
+        if 'admin_locked_fields' in updates:
+            fields['admin_locked_fields'] = normalize_locked_fields(
+                updates.get('admin_locked_fields')
+            )
+        if 'home_page' in updates and 'homepage' not in fields:
+            fields['homepage'] = (updates.get('home_page') or None)
+            if isinstance(fields['homepage'], str):
+                fields['homepage'] = fields['homepage'].strip() or None
         if not fields:
             return self.get_library_by_name(name)
         fields['updated_at'] = _now_iso()
@@ -1169,6 +1227,37 @@ class Storage:
             return_document=ReturnDocument.AFTER,
         )
         return _public_library(result)
+
+    def set_field_locks(
+        self,
+        name: str,
+        fields: Optional[Any],
+        *,
+        merge: bool = False,
+    ) -> Optional[Dict]:
+        """
+        Replace or merge admin_locked_fields on a library.
+
+        merge=True adds the given fields to any existing locks.
+        """
+        name = (name or '').strip()
+        if not name:
+            return None
+        doc = self.libraries.find_one({'name': name})
+        if not doc:
+            return None
+        incoming = normalize_locked_fields(fields)
+        if merge:
+            locked = normalize_locked_fields(
+                list(doc.get('admin_locked_fields') or []) + incoming
+            )
+        else:
+            locked = incoming
+        self.libraries.update_one(
+            {'name': name},
+            {'$set': {'admin_locked_fields': locked, 'updated_at': _now_iso()}},
+        )
+        return self.get_library_by_name(name)
 
     def delete_library(
         self,
@@ -1190,6 +1279,75 @@ class Storage:
                 source=exclusion_source,
             )
         return deleted
+
+    # --- site feedback (bugs / suggestions) --------------------------------
+
+    def create_feedback(
+        self,
+        feedback_type: str,
+        message: str,
+        *,
+        email: Optional[str] = None,
+        page_url: Optional[str] = None,
+    ) -> Optional[Dict]:
+        feedback_type = (feedback_type or '').strip().lower()
+        message = (message or '').strip()
+        if feedback_type not in FEEDBACK_TYPES or not message:
+            return None
+        if len(message) > 4000:
+            message = message[:4000]
+        email_clean = (email or '').strip() or None
+        if email_clean and len(email_clean) > 320:
+            email_clean = email_clean[:320]
+        page = (page_url or '').strip() or None
+        if page and len(page) > 1000:
+            page = page[:1000]
+        feedback_id = self._next_id('site_feedback')
+        doc = {
+            'id': feedback_id,
+            'type': feedback_type,
+            'message': message,
+            'email': email_clean,
+            'page_url': page,
+            'status': 'open',
+            'created_at': _now_iso(),
+            'resolved_at': None,
+            'admin_note': None,
+        }
+        self.feedback.insert_one(doc)
+        return _public_library(doc)
+
+    def list_feedback(self, status: Optional[str] = 'open') -> List[Dict]:
+        query: Dict[str, Any] = {}
+        if status and status != 'all':
+            query['status'] = status
+        return list(
+            self.feedback.find(query, {'_id': 0}).sort(
+                [('created_at', DESCENDING), ('id', DESCENDING)]
+            )
+        )
+
+    def get_feedback(self, feedback_id: int) -> Optional[Dict]:
+        return _public_library(self.feedback.find_one({'id': int(feedback_id)}))
+
+    def delete_feedback(self, feedback_id: int) -> Optional[Dict]:
+        result = self.feedback.find_one_and_delete({'id': int(feedback_id)})
+        return _public_library(result)
+
+    def resolve_feedback(
+        self,
+        feedback_id: int,
+        *,
+        admin_note: Optional[str] = None,
+    ) -> Optional[Dict]:
+        """Mark handled by deleting (open queue only keeps unresolved items)."""
+        result = self.feedback.find_one_and_delete({'id': int(feedback_id)})
+        if not result:
+            return None
+        result['status'] = 'resolved'
+        result['resolved_at'] = _now_iso()
+        result['admin_note'] = admin_note
+        return _public_library(result)
 
     # --- flags -------------------------------------------------------------
 

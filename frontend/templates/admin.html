@@ -123,6 +123,9 @@ python app.py</pre>
             <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="flags">
                 Flags <span class="admin-tab__count" id="tab-count-flags" hidden></span>
             </button>
+            <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="feedback">
+                Feedback <span class="admin-tab__count" id="tab-count-feedback" hidden></span>
+            </button>
             <button type="button" class="admin-tab" role="tab" aria-selected="false" data-tab="crawls">
                 Crawls
             </button>
@@ -165,6 +168,23 @@ python app.py</pre>
             </div>
             <div id="flags-list" class="admin-list" aria-live="polite">
                 <div class="admin-empty">Loading flags…</div>
+            </div>
+        </section>
+
+        <section class="admin-panel is-hidden" id="tab-feedback" data-panel="feedback" hidden>
+            <div class="admin-panel__header">
+                <div>
+                    <h2>Site feedback</h2>
+                    <p class="admin-panel__desc">
+                        Bug reports and suggestions from the floating feedback button. Resolved items are removed.
+                    </p>
+                </div>
+                <div class="admin-toolbar">
+                    <button type="button" class="btn btn--small" id="refresh-feedback">Refresh</button>
+                </div>
+            </div>
+            <div id="feedback-list" class="admin-list" aria-live="polite">
+                <div class="admin-empty">Loading feedback…</div>
             </div>
         </section>
 
@@ -218,6 +238,12 @@ python app.py</pre>
                         <label>Version <input name="version" placeholder="1.0.0"></label>
                         <label>License <input name="license" placeholder="Apache-2.0"></label>
                         <label>Requires Python <input name="requires_python" placeholder=">=3.8"></label>
+                        <label>
+                            Category
+                            <select name="primary_category" id="add-package-category" class="select">
+                                <option value="">Auto (classifier)</option>
+                            </select>
+                        </label>
                         <label class="admin-form__wide">Description <input name="description" placeholder="Short description"></label>
                         <label class="admin-form__wide">PyPI URL <input name="pypi_url" placeholder="https://pypi.org/project/…"></label>
                         <label class="admin-form__wide">GitHub URL <input name="github_url" placeholder="https://github.com/…"></label>
@@ -271,6 +297,47 @@ python app.py</pre>
                 <div class="admin-empty">Loading exclusions…</div>
             </div>
         </section>
+
+        <dialog class="admin-dialog" id="flag-edit-dialog" aria-labelledby="flag-edit-title">
+            <form id="flag-edit-form" class="admin-dialog__form">
+                <header class="admin-dialog__header">
+                    <h2 id="flag-edit-title">Edit package</h2>
+                    <button type="button" class="admin-dialog__close" id="flag-edit-close" aria-label="Close">×</button>
+                </header>
+                <p class="admin-dialog__lead">
+                    Update <strong id="flag-edit-package-label"></strong>, then save to clear this flag.
+                </p>
+                <input type="hidden" id="flag-edit-id" name="flag_id">
+                <input type="hidden" id="flag-edit-package-name" name="package_name">
+                <div class="admin-form__grid">
+                    <label>Version <input id="flag-edit-version" name="version" class="admin-input"></label>
+                    <label>License <input id="flag-edit-license" name="license" class="admin-input"></label>
+                    <label>
+                        Category
+                        <select id="flag-edit-category" name="primary_category" class="select"></select>
+                    </label>
+                    <label>Requires Python <input id="flag-edit-python" name="requires_python" class="admin-input"></label>
+                    <label class="admin-form__wide">Description <input id="flag-edit-description" name="description" class="admin-input"></label>
+                    <label class="admin-form__wide">GitHub URL <input id="flag-edit-github" name="github_url" class="admin-input"></label>
+                </div>
+                <fieldset class="admin-lock-fields">
+                    <legend>Lock against crawl overwrite</legend>
+                    <p class="admin-muted">Locked fields keep your edit on the next PyPI crawl. Category overrides are always protected.</p>
+                    <div class="admin-lock-fields__grid" id="flag-edit-locks">
+                        <label><input type="checkbox" name="lock_field" value="description"> Description</label>
+                        <label><input type="checkbox" name="lock_field" value="version"> Version</label>
+                        <label><input type="checkbox" name="lock_field" value="license"> License</label>
+                        <label><input type="checkbox" name="lock_field" value="requires_python"> Requires Python</label>
+                        <label><input type="checkbox" name="lock_field" value="github_url"> GitHub URL</label>
+                    </div>
+                </fieldset>
+                <p class="admin-dialog__status" id="flag-edit-status" role="status" aria-live="polite"></p>
+                <div class="admin-dialog__actions">
+                    <button type="button" class="btn" id="flag-edit-cancel">Cancel</button>
+                    <button type="submit" class="btn btn--primary" id="flag-edit-submit">Save &amp; resolve flag</button>
+                </div>
+            </form>
+        </dialog>
 
         <div class="admin-toast" id="admin-status" role="status" aria-live="polite" hidden></div>
         {% endif %}

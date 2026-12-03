@@ -133,6 +133,12 @@ python scripts/backfill_categories.py --force
 
 **Mongo holds live categories** on each `libraries` document (`primary_category`, `category_source`, `category_override`, …).
 
+**Crawl vs admin edits**
+
+- PyPI facts (version, description, license, …) refresh on each crawl by default.
+- **Category overrides** always survive crawls.
+- Optional **field locks** (`admin_locked_fields`) protect chosen metadata from crawl overwrite — set via flag Edit checkboxes or `PUT /api/admin/libraries/<name>/locks`.
+
 Optional local files under `data/` are **tooling only**, not required for the site to run:
 
 | File | Role |
@@ -162,6 +168,7 @@ python scripts/evaluate_categories.py
 | `GET /api/recent?limit=6` | Recently updated |
 | `POST /api/flags` | Flag a package (`package_name`, `reason`, `comment`) |
 | `POST /api/submissions` | Suggest a missing package |
+| `POST /api/feedback` | Bug / suggestion feedback (`type`, `message`, optional `email`) |
 
 Admin JSON APIs are under `/api/admin/*` (header `X-Admin-Token` or Bearer `ADMIN_TOKEN`).
 
@@ -182,6 +189,7 @@ Collections in `MONGODB_DB` (default `rf_registry`):
 | `package_exclusions` | Crawl/catalog exclusions |
 | `package_flags` | Open community flags (resolved/ignored flags are removed) |
 | `package_submissions` | Open missing-package suggestions (handled items are removed) |
+| `site_feedback` | Open bug reports / suggestions (resolved items are removed) |
 | `crawl_runs` / `crawl_run_events` | Crawler history |
 | `counters` | Integer id sequences |
 

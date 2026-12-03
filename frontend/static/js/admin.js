@@ -5,6 +5,7 @@
     let selectedCrawlId = null;
     let crawlsRefreshTimer = null;
     let activeTab = 'submissions';
+    let categoryOptions = [];
 
     function $(id) {
         return document.getElementById(id);
@@ -66,14 +67,16 @@
 
     async function refreshOverview() {
         try {
-            const [subs, flags, crawls, packages] = await Promise.all([
+            const [subs, flags, feedback, crawls, packages] = await Promise.all([
                 api('/api/admin/submissions?status=open'),
                 api('/api/admin/flags?status=open'),
+                api('/api/admin/feedback?status=open'),
                 api('/api/admin/crawls?limit=1'),
                 api('/api/admin/libraries?page=1&per_page=1&sort=name'),
             ]);
             const openSubs = subs.count ?? (subs.submissions || []).length;
             const openFlags = flags.count ?? (flags.flags || []).length;
+            const openFeedback = feedback.count ?? (feedback.feedback || []).length;
             const latest = (crawls.runs || [])[0];
             const packageTotal = packages.total ?? (packages.libraries || []).length;
 
@@ -87,6 +90,7 @@
             }
             setTabCount('tab-count-submissions', openSubs);
             setTabCount('tab-count-flags', openFlags);
+            setTabCount('tab-count-feedback', openFeedback);
         } catch (error) {
             // Overview is optional; keep the panel usable if one endpoint fails.
             console.warn('Admin overview refresh failed', error);
@@ -112,6 +116,7 @@
     function reasonLabel(reason) {
         const map = {
             not_rf_library: 'Not an RF library',
+            wrong_classification: 'Wrong classification',
             wrong_metadata: 'Wrong metadata',
             spam_or_malware: 'Spam / malware concern',
             other: 'Other',
@@ -133,6 +138,7 @@
         });
         if (tab === 'submissions') loadSubmissions();
         if (tab === 'flags') loadFlags();
+        if (tab === 'feedback') loadFeedback();
         if (tab === 'crawls') {
             loadCrawls();
             startCrawlsAutoRefresh();
@@ -412,7 +418,54 @@
         }
     }
 
+    function feedbackTypeLabel(type) {
+        const map = {
+            bug: 'Bug',
+            suggestion: 'Suggestion',
+            other: 'Other',
+        };
+        return map[type] || type || 'Feedback';
+    }
+
+    async function loadFeedback() {
+        els.feedbackList.innerHTML = emptyState('Loading feedback…');
+        try {
+            const data = await api('/api/admin/feedback?status=open');
+            const items = data.feedback || [];
+            setTabCount('tab-count-feedback', items.length);
+            if (!items.length) {
+                els.feedbackList.innerHTML = emptyState('No open feedback.');
+                return;
+            }
+            els.feedbackList.innerHTML = items.map((item) => `
+                <article class="admin-item" data-feedback-id="${item.id}">
+                    <div class="admin-item__main">
+                        <div class="admin-item__title">
+                            <span class="admin-item__name">${escapeHtml(feedbackTypeLabel(item.type))}</span>
+                            <span class="badge badge--warning">#${item.id}</span>
+                        </div>
+                        <p class="admin-item__comment">${escapeHtml(item.message)}</p>
+                        <div class="admin-item__meta">
+                            <span>${escapeHtml(formatWhen(item.created_at))}</span>
+                            ${item.email ? `<span>${escapeHtml(item.email)}</span>` : ''}
+                            ${item.page_url
+                                ? `<a href="${escapeHtml(item.page_url)}" target="_blank" rel="noopener noreferrer">Page</a>`
+                                : ''}
+                        </div>
+                    </div>
+                    <div class="admin-item__actions">
+                        <button type="button" class="btn btn--primary btn--small" data-action="resolve-feedback">Done</button>
+                    </div>
+                </article>
+            `).join('');
+        } catch (error) {
+            els.feedbackList.innerHTML = emptyState(error.message);
+            setStatus(error.message, 'error');
+        }
+    }
+
     async function loadFlags() {
+        await ensureCategories();
         els.flagsList.innerHTML = emptyState('Loading flags…');
         try {
             const data = await api('/api/admin/flags?status=open');
@@ -428,14 +481,14 @@
                     || flag.reason === 'spam_or_malware';
                 const excludeLabel = shouldExclude
                     ? 'Exclude &amp; remove'
-                    : 'Remove package';
+                    : 'Remove';
                 const excludeConfirm = flag.reason === 'not_rf_library'
                     ? 'Remove this package and add it to the exclusion list (not an RF library)?'
                     : flag.reason === 'spam_or_malware'
                         ? 'Remove this package and add it to the exclusion list (spam/malware)?'
                         : 'Remove this package from the registry and block re-crawl?';
                 return `
-                    <article class="admin-item" data-flag-id="${flag.id}" data-flag-reason="${escapeHtml(flag.reason || '')}">
+                    <article class="admin-item" data-flag-id="${flag.id}" data-flag-reason="${escapeHtml(flag.reason || '')}" data-package-name="${escapeHtml(flag.package_name)}">
                         <div class="admin-item__main">
                             <div class="admin-item__title">
                                 <span class="admin-item__name">${escapeHtml(flag.package_name)}</span>
@@ -448,7 +501,8 @@
                             </div>
                         </div>
                         <div class="admin-item__actions">
-                            <button type="button" class="btn btn--primary btn--small" data-action="remove" data-confirm="${escapeHtml(excludeConfirm)}">${excludeLabel}</button>
+                            <button type="button" class="btn btn--primary btn--small" data-action="edit">Edit</button>
+                            <button type="button" class="btn btn--small" data-action="remove" data-confirm="${escapeHtml(excludeConfirm)}">${excludeLabel}</button>
                             <button type="button" class="btn btn--small" data-action="dismiss">Ignore</button>
                         </div>
                     </article>
@@ -460,7 +514,139 @@
         }
     }
 
+    function populateFlagEditCategories(selectedId) {
+        if (!els.flagEditCategory) return;
+        const current = selectedId || '';
+        const options = ['<option value="">Keep current / auto</option>']
+            .concat(categoryOptions.map((cat) => {
+                const selected = cat.id === current ? ' selected' : '';
+                return `<option value="${escapeHtml(cat.id)}"${selected}>${escapeHtml(cat.name)}</option>`;
+            }));
+        els.flagEditCategory.innerHTML = options.join('');
+        if (current) els.flagEditCategory.value = current;
+    }
+
+    async function openFlagEditDialog(flagId, packageName) {
+        if (!els.flagEditDialog || !flagId || !packageName) return;
+        await ensureCategories();
+        els.flagEditId.value = flagId;
+        els.flagEditPackageName.value = packageName;
+        els.flagEditPackageLabel.textContent = packageName;
+        els.flagEditStatus.textContent = 'Loading package…';
+        els.flagEditSubmit.disabled = true;
+
+        let library = null;
+        try {
+            const data = await api(
+                `/api/admin/libraries?search=${encodeURIComponent(packageName)}&per_page=5&page=1&sort=name`
+            );
+            library = (data.libraries || []).find(
+                (row) => (row.name || '').toLowerCase() === packageName.toLowerCase()
+            ) || null;
+        } catch (_) {
+            library = null;
+        }
+
+        els.flagEditVersion.value = (library && library.version) || '';
+        els.flagEditLicense.value = (library && library.license) || '';
+        els.flagEditDescription.value = (library && library.description) || '';
+        els.flagEditPython.value = (library && library.requires_python) || '';
+        els.flagEditGithub.value = (library && library.github_url) || '';
+        populateFlagEditCategories(library && library.primary_category);
+        const locked = new Set((library && library.admin_locked_fields) || []);
+        document.querySelectorAll('#flag-edit-locks input[name="lock_field"]').forEach((input) => {
+            input.checked = locked.has(input.value);
+        });
+
+        if (!library) {
+            els.flagEditStatus.textContent = 'Package not found in registry — you can still remove or ignore this flag.';
+            els.flagEditSubmit.disabled = true;
+        } else {
+            els.flagEditStatus.textContent = '';
+            els.flagEditSubmit.disabled = false;
+        }
+
+        if (typeof els.flagEditDialog.showModal === 'function') {
+            els.flagEditDialog.showModal();
+        }
+    }
+
+    function closeFlagEditDialog() {
+        if (!els.flagEditDialog) return;
+        if (els.flagEditDialog.open) els.flagEditDialog.close();
+    }
+
+    async function submitFlagEdit(event) {
+        event.preventDefault();
+        const flagId = els.flagEditId.value;
+        if (!flagId) return;
+        els.flagEditSubmit.disabled = true;
+        els.flagEditStatus.textContent = 'Saving…';
+        const payload = {
+            version: els.flagEditVersion.value.trim(),
+            license: els.flagEditLicense.value.trim(),
+            description: els.flagEditDescription.value.trim(),
+            requires_python: els.flagEditPython.value.trim(),
+            github_url: els.flagEditGithub.value.trim(),
+            admin_note: 'Edited from flag by admin',
+            admin_locked_fields: Array.from(
+                document.querySelectorAll('#flag-edit-locks input[name="lock_field"]:checked')
+            ).map((input) => input.value),
+        };
+        const category = (els.flagEditCategory.value || '').trim();
+        if (category) payload.primary_category = category;
+        try {
+            const result = await api(`/api/admin/flags/${flagId}/edit`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+            });
+            const name = (result && result.package_name) || 'package';
+            setStatus(`Updated ${name} and cleared flag`, 'success');
+            closeFlagEditDialog();
+            await loadFlags();
+            refreshOverview();
+        } catch (error) {
+            els.flagEditStatus.textContent = error.message;
+            els.flagEditSubmit.disabled = false;
+            setStatus(error.message, 'error');
+        }
+    }
+
+    async function ensureCategories() {
+        if (categoryOptions.length) return categoryOptions;
+        try {
+            const data = await api('/api/categories?counts=0');
+            categoryOptions = data.categories || [];
+        } catch (_) {
+            categoryOptions = [];
+        }
+        populateAddCategorySelect();
+        return categoryOptions;
+    }
+
+    function populateAddCategorySelect() {
+        const select = els.addPackageCategory || $('add-package-category');
+        if (!select) return;
+        const current = select.value;
+        const options = ['<option value="">Auto (classifier)</option>']
+            .concat(categoryOptions.map((cat) => (
+                `<option value="${escapeHtml(cat.id)}">${escapeHtml(cat.name)}</option>`
+            )));
+        select.innerHTML = options.join('');
+        if (current) select.value = current;
+    }
+
+    function categorySelectHtml(selectedId) {
+        const current = selectedId || '';
+        const opts = categoryOptions.map((cat) => {
+            const selected = cat.id === current ? ' selected' : '';
+            return `<option value="${escapeHtml(cat.id)}"${selected}>${escapeHtml(cat.name)}</option>`;
+        });
+        return `<select class="select admin-category-select" data-category-select>${opts.join('')}</select>`;
+    }
+
     async function loadPackages() {
+        await ensureCategories();
         const search = (els.packageSearch.value || '').trim();
         const params = new URLSearchParams({ page: '1', per_page: '50', sort: 'name' });
         if (search) params.set('search', search);
@@ -475,24 +661,45 @@
                 els.packagesList.innerHTML = emptyState('No packages found.');
                 return;
             }
-            els.packagesList.innerHTML = libraries.map((lib) => `
+            els.packagesList.innerHTML = libraries.map((lib) => {
+                const source = (lib.category_source || 'auto').toLowerCase();
+                const categoryLabel = lib.primary_category_name
+                    || lib.primary_category
+                    || 'Unclassified';
+                const locks = lib.admin_locked_fields || [];
+                return `
                 <article class="admin-item" data-package-name="${escapeHtml(lib.name)}">
                     <div class="admin-item__main">
                         <div class="admin-item__title">
                             <span class="admin-item__name">${escapeHtml(lib.name)}</span>
                             ${lib.version ? `<span class="badge badge--version">${escapeHtml(lib.version)}</span>` : ''}
+                            <span class="badge">${escapeHtml(categoryLabel)}</span>
+                            <span class="badge">${escapeHtml(source)}</span>
+                            ${locks.length ? `<span class="badge" title="${escapeHtml(locks.join(', '))}">locked: ${escapeHtml(locks.join(', '))}</span>` : ''}
                         </div>
                         <p class="admin-item__comment">${escapeHtml(lib.description || 'No description')}</p>
                         <div class="admin-item__meta">
                             ${lib.license ? `<span>License: ${escapeHtml(lib.license)}</span>` : ''}
                             <span>Confidence: ${escapeHtml(String(lib.confidence_score ?? '—'))}</span>
                         </div>
+                        <div class="admin-category-row">
+                            <label class="sr-only" for="cat-${escapeHtml(lib.name)}">Category</label>
+                            ${categorySelectHtml(lib.primary_category)}
+                            <button type="button" class="btn btn--small btn--primary" data-action="set-category">Save category</button>
+                            ${source === 'override'
+                                ? '<button type="button" class="btn btn--small" data-action="clear-category">Use auto</button>'
+                                : ''}
+                            ${locks.length
+                                ? '<button type="button" class="btn btn--small" data-action="clear-locks">Clear field locks</button>'
+                                : ''}
+                        </div>
                     </div>
                     <div class="admin-item__actions">
                         <button type="button" class="btn btn--small" data-action="delete-package">Remove</button>
                     </div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         } catch (error) {
             els.packagesList.innerHTML = emptyState(error.message);
             setStatus(error.message, 'error');
@@ -538,6 +745,31 @@
 
         els.refreshSubmissions.addEventListener('click', loadSubmissions);
         els.refreshFlags.addEventListener('click', loadFlags);
+        if (els.refreshFeedback) {
+            els.refreshFeedback.addEventListener('click', loadFeedback);
+        }
+        if (els.feedbackList) {
+            els.feedbackList.addEventListener('click', async (event) => {
+                const button = event.target.closest('[data-action="resolve-feedback"]');
+                if (!button) return;
+                const item = button.closest('[data-feedback-id]');
+                const feedbackId = item && item.getAttribute('data-feedback-id');
+                if (!feedbackId) return;
+                button.disabled = true;
+                try {
+                    await api(`/api/admin/feedback/${feedbackId}/resolve`, {
+                        method: 'POST',
+                        body: JSON.stringify({ admin_note: 'Resolved by admin' }),
+                    });
+                    setStatus(`Resolved feedback #${feedbackId}`, 'success');
+                    await loadFeedback();
+                    refreshOverview();
+                } catch (error) {
+                    setStatus(error.message, 'error');
+                    button.disabled = false;
+                }
+            });
+        }
         els.refreshCrawls.addEventListener('click', () => loadCrawls());
         els.crawlsAutoRefresh.addEventListener('change', () => {
             if (els.crawlsAutoRefresh.checked && activeTab === 'crawls') {
@@ -628,7 +860,14 @@
             const item = button.closest('[data-flag-id]');
             if (!item) return;
             const flagId = item.getAttribute('data-flag-id');
+            const packageName = item.getAttribute('data-package-name');
             const action = button.getAttribute('data-action');
+
+            if (action === 'edit') {
+                await openFlagEditDialog(flagId, packageName);
+                return;
+            }
+
             button.disabled = true;
             try {
                 if (action === 'dismiss') {
@@ -659,25 +898,95 @@
             }
         });
 
+        if (els.flagEditClose) els.flagEditClose.addEventListener('click', closeFlagEditDialog);
+        if (els.flagEditCancel) els.flagEditCancel.addEventListener('click', closeFlagEditDialog);
+        if (els.flagEditForm) els.flagEditForm.addEventListener('submit', submitFlagEdit);
+        if (els.flagEditDialog) {
+            els.flagEditDialog.addEventListener('cancel', (event) => {
+                event.preventDefault();
+                closeFlagEditDialog();
+            });
+        }
+
         els.packagesList.addEventListener('click', async (event) => {
-            const button = event.target.closest('[data-action="delete-package"]');
+            const button = event.target.closest('[data-action]');
             if (!button) return;
             const item = button.closest('[data-package-name]');
             const name = item && item.getAttribute('data-package-name');
             if (!name) return;
-            if (!window.confirm(`Remove "${name}" and exclude it from future crawls?`)) return;
-            button.disabled = true;
-            try {
-                await api(`/api/admin/libraries/${encodeURIComponent(name)}`, {
-                    method: 'DELETE',
-                    body: JSON.stringify({ exclude: true }),
-                });
-                setStatus(`Removed ${name}`, 'success');
-                await loadPackages();
-                refreshOverview();
-            } catch (error) {
-                setStatus(error.message, 'error');
-                button.disabled = false;
+            const action = button.getAttribute('data-action');
+
+            if (action === 'delete-package') {
+                if (!window.confirm(`Remove "${name}" and exclude it from future crawls?`)) return;
+                button.disabled = true;
+                try {
+                    await api(`/api/admin/libraries/${encodeURIComponent(name)}`, {
+                        method: 'DELETE',
+                        body: JSON.stringify({ exclude: true }),
+                    });
+                    setStatus(`Removed ${name}`, 'success');
+                    await loadPackages();
+                    refreshOverview();
+                } catch (error) {
+                    setStatus(error.message, 'error');
+                    button.disabled = false;
+                }
+                return;
+            }
+
+            if (action === 'set-category') {
+                const select = item.querySelector('[data-category-select]');
+                const primary = select && select.value;
+                if (!primary) {
+                    setStatus('Choose a category first', 'error');
+                    return;
+                }
+                button.disabled = true;
+                try {
+                    await api(`/api/admin/libraries/${encodeURIComponent(name)}/category`, {
+                        method: 'PUT',
+                        body: JSON.stringify({
+                            primary_category: primary,
+                            reason: 'Admin UI override',
+                        }),
+                    });
+                    setStatus(`Updated category for ${name}`, 'success');
+                    await loadPackages();
+                } catch (error) {
+                    setStatus(error.message, 'error');
+                    button.disabled = false;
+                }
+                return;
+            }
+
+            if (action === 'clear-category') {
+                button.disabled = true;
+                try {
+                    await api(`/api/admin/libraries/${encodeURIComponent(name)}/category`, {
+                        method: 'DELETE',
+                    });
+                    setStatus(`Reclassified ${name} automatically`, 'success');
+                    await loadPackages();
+                } catch (error) {
+                    setStatus(error.message, 'error');
+                    button.disabled = false;
+                }
+                return;
+            }
+
+            if (action === 'clear-locks') {
+                button.disabled = true;
+                try {
+                    await api(`/api/admin/libraries/${encodeURIComponent(name)}/locks`, {
+                        method: 'PUT',
+                        body: JSON.stringify({ fields: [] }),
+                    });
+                    setStatus(`Cleared field locks for ${name}`, 'success');
+                    await loadPackages();
+                } catch (error) {
+                    setStatus(error.message, 'error');
+                    button.disabled = false;
+                }
             }
         });
 
@@ -704,6 +1013,7 @@
             event.preventDefault();
             const form = new FormData(els.addPackageForm);
             const payload = Object.fromEntries(form.entries());
+            if (!payload.primary_category) delete payload.primary_category;
             els.addPackageStatus.textContent = 'Saving…';
             try {
                 await api('/api/admin/libraries', {
@@ -713,6 +1023,7 @@
                 els.addPackageStatus.textContent = `Added ${payload.name}`;
                 setStatus(`Added ${payload.name}`, 'success');
                 els.addPackageForm.reset();
+                populateAddCategorySelect();
                 await loadPackages();
                 refreshOverview();
             } catch (error) {
@@ -727,6 +1038,23 @@
         els.refreshSubmissions = $('refresh-submissions');
         els.flagsList = $('flags-list');
         els.refreshFlags = $('refresh-flags');
+        els.feedbackList = $('feedback-list');
+        els.refreshFeedback = $('refresh-feedback');
+        els.flagEditDialog = $('flag-edit-dialog');
+        els.flagEditForm = $('flag-edit-form');
+        els.flagEditId = $('flag-edit-id');
+        els.flagEditPackageName = $('flag-edit-package-name');
+        els.flagEditPackageLabel = $('flag-edit-package-label');
+        els.flagEditVersion = $('flag-edit-version');
+        els.flagEditLicense = $('flag-edit-license');
+        els.flagEditCategory = $('flag-edit-category');
+        els.flagEditPython = $('flag-edit-python');
+        els.flagEditDescription = $('flag-edit-description');
+        els.flagEditGithub = $('flag-edit-github');
+        els.flagEditStatus = $('flag-edit-status');
+        els.flagEditSubmit = $('flag-edit-submit');
+        els.flagEditClose = $('flag-edit-close');
+        els.flagEditCancel = $('flag-edit-cancel');
         els.crawlsList = $('crawls-list');
         els.crawlDetail = $('crawl-detail');
         els.refreshCrawls = $('refresh-crawls');
@@ -740,6 +1068,7 @@
         els.exclusionName = $('exclusion-name');
         els.exclusionReason = $('exclusion-reason');
         els.addPackageForm = $('add-package-form');
+        els.addPackageCategory = $('add-package-category');
         els.addPackageStatus = $('add-package-status');
         els.status = $('admin-status');
         els.kpiSubmissions = $('kpi-submissions');
@@ -747,6 +1076,7 @@
         els.kpiCrawl = $('kpi-crawl');
         els.kpiPackages = $('kpi-packages');
         bindEvents();
+        ensureCategories();
         refreshOverview();
         loadSubmissions();
     });

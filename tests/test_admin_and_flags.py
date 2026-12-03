@@ -207,6 +207,90 @@ class AdminAndFlagsTest(unittest.TestCase):
         self.assertEqual(deleted.status_code, 200)
         self.assertTrue(self.storage.is_excluded('robotframework-manual'))
 
+    def test_admin_edit_package_from_flag(self):
+        created = self.client.post('/api/flags', json={
+            'package_name': 'robotframework-demo',
+            'reason': 'wrong_classification',
+            'comment': 'Should be API testing',
+        }).get_json()['flag']
+
+        edited = self.client.post(
+            f"/api/admin/flags/{created['id']}/edit",
+            headers=self._admin_headers(),
+            json={
+                'description': 'Corrected description',
+                'primary_category': 'api-testing',
+                'admin_note': 'Fixed category',
+                'admin_locked_fields': ['description'],
+            },
+        )
+        self.assertEqual(edited.status_code, 200)
+        lib = edited.get_json()['library']
+        self.assertEqual(lib['description'], 'Corrected description')
+        self.assertEqual(lib['primary_category'], 'api-testing')
+        self.assertEqual(lib['category_source'], 'override')
+        self.assertEqual(lib.get('admin_locked_fields'), ['description'])
+        self.assertIsNone(self.storage.get_flag(created['id']))
+
+        # Crawl-style update must keep the locked description.
+        self.assertTrue(self.storage.add_library({
+            'name': 'robotframework-demo',
+            'version': '2.0.0',
+            'description': 'Fresh PyPI summary',
+            'license': 'MIT',
+            'confidence_score': 0.9,
+        }))
+        after = self.storage.get_library_by_name('robotframework-demo')
+        self.assertEqual(after['description'], 'Corrected description')
+        self.assertEqual(after['version'], '2.0.0')
+
+    def test_admin_clear_field_locks(self):
+        self.storage.set_field_locks('robotframework-demo', ['description', 'license'])
+        cleared = self.client.put(
+            '/api/admin/libraries/robotframework-demo/locks',
+            headers=self._admin_headers(),
+            json={'fields': []},
+        )
+        self.assertEqual(cleared.status_code, 200)
+        self.assertEqual(cleared.get_json()['admin_locked_fields'], [])
+
+    def test_admin_set_and_clear_category(self):
+        set_cat = self.client.put(
+            '/api/admin/libraries/robotframework-demo/category',
+            headers=self._admin_headers(),
+            json={
+                'primary_category': 'api-testing',
+                'reason': 'Manual correction',
+            },
+        )
+        self.assertEqual(set_cat.status_code, 200)
+        body = set_cat.get_json()['library']
+        self.assertEqual(body['primary_category'], 'api-testing')
+        self.assertEqual(body['category_source'], 'override')
+
+        cleared = self.client.delete(
+            '/api/admin/libraries/robotframework-demo/category',
+            headers=self._admin_headers(),
+        )
+        self.assertEqual(cleared.status_code, 200)
+        cleared_lib = cleared.get_json()['library']
+        self.assertEqual(cleared_lib.get('category_source'), 'auto')
+
+    def test_admin_create_with_category(self):
+        created = self.client.post(
+            '/api/admin/libraries',
+            headers=self._admin_headers(),
+            json={
+                'name': 'robotframework-cat-add',
+                'description': 'Added with category',
+                'primary_category': 'database',
+            },
+        )
+        self.assertEqual(created.status_code, 201)
+        lib = created.get_json()['library']
+        self.assertEqual(lib['primary_category'], 'database')
+        self.assertEqual(lib['category_source'], 'override')
+
     def test_admin_page_renders_login(self):
         response = self.client.get('/admin/login')
         self.assertEqual(response.status_code, 200)
