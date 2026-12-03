@@ -140,16 +140,105 @@ class ClassifierEdgeCaseTests(unittest.TestCase):
             {"browser-automation", "api-testing"},
         )
 
-    def test_dependency_signal(self):
+    def test_generic_dependency_alone_stays_other(self):
         result = classify_package({
             "name": "robotframework-customclient",
             "description": "Client helpers",
             "requires_dist": ["requests>=2.0", "robotframework"],
         })
-        # Dependency alone may not clear threshold; with weak name stay other or api.
-        self.assertIn(result.primary_category, {"api-testing", OTHER_CATEGORY_ID})
+        # Generic deps like requests must not assign API without content signals.
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+
+    def test_optional_extra_dependency_ignored(self):
+        result = classify_package({
+            "name": "robotframework-lsp",
+            "description": "Language Server Protocol implementation for Robot Framework",
+            "requires_dist": [
+                "robotframework",
+                "selenium>=4.0; extra == 'browser'",
+            ],
+        })
+        self.assertEqual(result.primary_category, "cicd-devtools")
+        self.assertNotEqual(result.primary_category, "browser-automation")
+
+    def test_ride_editor_is_cicd(self):
+        result = classify_package({
+            "name": "robotframework-ride",
+            "description": "IDE for Robot Framework test development",
+            "requires_dist": ["requests>=2.0", "robotframework", "pyyaml"],
+        })
+        self.assertEqual(result.primary_category, "cicd-devtools")
+
+    def test_android_uiautomation_is_mobile_not_desktop(self):
+        result = classify_package({
+            "name": "robotframework-androiduiautomation",
+            "description": "Android UI automation library for Robot Framework",
+        })
+        self.assertEqual(result.primary_category, "mobile-testing")
+
+    def test_webhook_listener_is_reporting(self):
+        result = classify_package({
+            "name": "robotframework-webhook-listener",
+            "description": "Webhook listener publishing Robot Framework test results",
+            "requires_dist": ["requests>=2.0", "robotframework"],
+        })
+        self.assertEqual(result.primary_category, "reporting-observability")
+
+    def test_slack_notifier_is_reporting(self):
+        result = classify_package({
+            "name": "robotframework-slack-notifier",
+            "description": "Slack notifications for Robot Framework results",
+        })
+        self.assertEqual(result.primary_category, "reporting-observability")
+
+    def test_non_rf_package_stays_other(self):
+        result = classify_package({
+            "name": "rf-shap",
+            "description": "SHAP values for machine learning models",
+            "requires_dist": ["pyyaml", "numpy"],
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+        self.assertFalse(result.needs_review)
+        self.assertTrue(
+            any(
+                "weak robot framework evidence" in (c.get("note") or "")
+                for c in result.conflicting_signals
+            )
+        )
+
+    def test_tied_scores_need_review(self):
+        # Equal name-token scores for browser + api, no description to break the tie.
+        result = classify_package({
+            "name": "robotframework-selenium-requests",
+            "description": "",
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+        self.assertTrue(result.needs_review)
+        self.assertEqual(result.review_reason, "tied top score")
+        self.assertIn("api-testing", result.secondary_categories)
+        self.assertIn("browser-automation", result.secondary_categories)
+        fields = result.to_storage_fields()
+        self.assertTrue(fields["needs_review"])
+        self.assertEqual(fields["review_reason"], "tied top score")
+
+    def test_short_token_does_not_match_substring(self):
+        # "ride" must not fire inside "override".
+        result = classify_package({
+            "name": "robotframework-env-override",
+            "description": "Environment variable helpers for Robot Framework",
+        })
+        self.assertNotEqual(result.primary_category, "cicd-devtools")
+
+    def test_pyyaml_dependency_alone_not_test_data(self):
+        result = classify_package({
+            "name": "robotframework-helpers",
+            "description": "Misc helpers for Robot Framework",
+            "requires_dist": ["pyyaml", "robotframework"],
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
 
     def test_classifier_and_keyword_signals(self):
+        # Sparse RF wording + strong content signals still assign (soft RF gate).
         result = classify_package({
             "name": "acme-rf-dbtools",
             "description": "Helpers",
@@ -157,6 +246,8 @@ class ClassifierEdgeCaseTests(unittest.TestCase):
             "classifiers": ["Topic :: Database :: Front-Ends"],
         })
         self.assertEqual(result.primary_category, "database")
+        self.assertTrue(result.needs_review)
+        self.assertEqual(result.review_reason, "weak robot framework evidence")
 
     def test_idempotent_across_calls(self):
         pkg = {
@@ -288,6 +379,51 @@ class OverrideAndReclassifyTests(unittest.TestCase):
         self.assertEqual(after["downloads_total"], 12345)
         self.assertEqual(after["primary_category"], "api-testing")
         self.assertEqual(before["downloads_last_month"], after["downloads_last_month"])
+
+    def test_reclassify_dry_run_and_needs_review_filter(self):
+        storage = make_test_storage()
+        storage.add_library({
+            "name": "robotframework-selenium-requests",
+            "version": "1.0",
+            "description": "",
+            "license": "MIT",
+            "home_page": "",
+            "pypi_url": "https://pypi.org/project/robotframework-selenium-requests/",
+            "confidence_score": 0.5,
+            "downloads_total": 99,
+        })
+        # Stale auto label so backfill has something to rewrite.
+        storage.libraries.update_one(
+            {"name": "robotframework-selenium-requests"},
+            {"$set": {
+                "classifier_version": "0.0.1",
+                "primary_category": "api-testing",
+                "category_source": "auto",
+                "needs_review": False,
+                "review_reason": None,
+            }},
+        )
+        dry = storage.reclassify_libraries(force=False, dry_run=True)
+        self.assertTrue(dry["dry_run"])
+        self.assertGreaterEqual(dry["would_update"], 1)
+        self.assertEqual(dry["updated"], 0)
+        # Dry-run must not write.
+        mid = storage.get_library_by_name("robotframework-selenium-requests")
+        self.assertEqual(mid.get("downloads_total"), 99)
+        self.assertEqual(mid.get("primary_category"), "api-testing")
+
+        live = storage.reclassify_libraries(force=False, dry_run=False)
+        self.assertGreaterEqual(live["updated"], 1)
+        after = storage.get_library_by_name("robotframework-selenium-requests")
+        self.assertEqual(after["downloads_total"], 99)
+        self.assertTrue(after.get("needs_review"))
+        self.assertEqual(after.get("review_reason"), "tied top score")
+        self.assertEqual(after.get("primary_category"), OTHER_CATEGORY_ID)
+        self.assertEqual(after.get("prev_primary_category"), "api-testing")
+
+        queued = storage.query_libraries(needs_review=True)
+        names = [lib["name"] for lib in queued["libraries"]]
+        self.assertIn("robotframework-selenium-requests", names)
 
     def test_failed_metadata_refresh_keeps_category(self):
         storage = make_test_storage()

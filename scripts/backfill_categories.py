@@ -3,8 +3,10 @@
 Backfill / reclassify package categories in MongoDB.
 
 Safe to rerun. Manual overrides are preserved. Does not call PyPI.
+Writes only classifier fields (``$set``), never whole-document replaces.
 
 Usage:
+  python scripts/backfill_categories.py --dry-run
   python scripts/backfill_categories.py
   python scripts/backfill_categories.py --force
   python scripts/backfill_categories.py --limit 50
@@ -37,6 +39,11 @@ def main() -> int:
         help="Reclassify even when classifier version and metadata are unchanged",
     )
     parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Compute changes without writing to Mongo",
+    )
+    parser.add_argument(
         "--limit",
         type=int,
         default=None,
@@ -49,14 +56,20 @@ def main() -> int:
     print(f"Classifier version: {CLASSIFIER_VERSION}")
     print(f"Libraries in registry: {total}")
     print(f"Force reclassify: {bool(args.force)}")
+    print(f"Dry run: {bool(args.dry_run)}")
 
     started = time.perf_counter()
-    result = storage.reclassify_libraries(force=args.force, limit=args.limit)
+    result = storage.reclassify_libraries(
+        force=args.force,
+        limit=args.limit,
+        dry_run=args.dry_run,
+    )
     elapsed = time.perf_counter() - started
 
     print(
         f"Done in {elapsed:.3f}s — "
         f"updated={result['updated']} skipped={result['skipped']} "
+        f"would_update={result.get('would_update', 0)} "
         f"errors={result['errors']}"
     )
     return 0 if result["errors"] == 0 else 1

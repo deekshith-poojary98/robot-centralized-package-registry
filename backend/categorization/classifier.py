@@ -57,6 +57,8 @@ class ClassificationResult:
     conflicting_signals: List[Dict[str, Any]] = field(default_factory=list)
     classifier_version: str = CLASSIFIER_VERSION
     category_source: str = "auto"
+    needs_review: bool = False
+    review_reason: Optional[str] = None
 
     def to_storage_fields(self) -> Dict[str, Any]:
         return {
@@ -71,6 +73,8 @@ class ClassificationResult:
             },
             "classifier_version": self.classifier_version,
             "category_source": self.category_source,
+            "needs_review": bool(self.needs_review),
+            "review_reason": self.review_reason,
             "primary_category_name": display_name(self.primary_category),
             "secondary_category_names": [
                 display_name(cid) for cid in self.secondary_categories if display_name(cid)
@@ -118,9 +122,25 @@ def _as_list(value: Any) -> List[str]:
     return [_normalize_text(value)] if _normalize_text(value) else []
 
 
+def _is_optional_extra(req: str) -> bool:
+    """True when a requires_dist entry is gated on an extras marker."""
+    if ";" not in req:
+        return False
+    marker = req.split(";", 1)[1]
+    return re.search(r"\bextra\s*==", marker) is not None
+
+
 def _dep_names(requires_dist: Any) -> List[str]:
+    """
+    Required runtime dependency names only.
+
+    Skips optional extras (``extra == '…'``) so test/dev optional deps cannot
+    decide the category. Generic deps are filtered later during scoring.
+    """
     names: List[str] = []
     for item in _as_list(requires_dist):
+        if _is_optional_extra(item):
+            continue
         # "selenium>=4.0; python_version>='3.8'" -> selenium
         base = re.split(r"[<=>!~;(\s]", item, maxsplit=1)[0]
         base = _tokenize_name(base)
@@ -221,7 +241,8 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
         ),
         "keywords": ("requests", "rest", "http", "api", "openapi", "soap"),
         "classifiers": ("topic :: internet :: www/http",),
-        "dependencies": ("requests", "httpx", "urllib3"),
+        # Generic HTTP clients (requests/httpx/urllib3) are ignored — see GENERIC_DEPENDENCIES.
+        "dependencies": ("robotframework-requests", "requests-library"),
         "urls": (),
     },
     "database": {
@@ -273,13 +294,15 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
             "android",
             "ios",
         ),
-        "name_phrases": (),
+        "name_phrases": ("androiduiautomation", "android-ui"),
         "description": (
             "appium",
             "mobile app",
             "android & ios",
             "ios & web",
             "mobile testing",
+            "android ui",
+            "android automation",
         ),
         "keywords": ("appium", "mobile", "android", "ios"),
         "classifiers": (),
@@ -389,7 +412,8 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
         ),
         "keywords": ("faker", "excel", "csv", "json", "yaml", "testdata"),
         "classifiers": (),
-        "dependencies": ("faker", "openpyxl", "xlrd", "pyyaml"),
+        # pyyaml alone is too generic — see GENERIC_DEPENDENCIES.
+        "dependencies": ("faker", "openpyxl", "xlrd"),
         "urls": (),
     },
     "reporting-observability": {
@@ -404,8 +428,19 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
             "notifications",
             "xray",
             "reporter",
+            "webhook",
+            "slack",
+            "notifier",
+            "notify",
+            "resultnotifier",
         ),
-        "name_phrases": ("allure-report", "report-portal"),
+        "name_phrases": (
+            "allure-report",
+            "report-portal",
+            "result-notifier",
+            "slack-notifier",
+            "webhook-listener",
+        ),
         "description": (
             "allure",
             "reportportal",
@@ -415,8 +450,21 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
             "metrics",
             "notifications to slack",
             "test results",
+            "webhook",
+            "slack notification",
+            "result notifier",
+            "listener",
+            "reporter",
         ),
-        "keywords": ("allure", "reportportal", "reporting", "metrics"),
+        "keywords": (
+            "allure",
+            "reportportal",
+            "reporting",
+            "metrics",
+            "listener",
+            "webhook",
+            "slack",
+        ),
         "classifiers": (),
         "dependencies": ("allure-python-commons",),
         "urls": ("allure", "reportportal"),
@@ -436,8 +484,14 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
             "ci",
             "formatter",
             "static",
+            "ride",
+            "lsp",
         ),
-        "name_phrases": ("code-analysis", "static-analysis"),
+        "name_phrases": (
+            "code-analysis",
+            "static-analysis",
+            "language-server",
+        ),
         "description": (
             "parallel test runner",
             "static code analysis",
@@ -448,8 +502,21 @@ CATEGORY_RULES: Dict[str, Dict[str, Sequence[str]]] = {
             "interactive shell",
             "retry tests",
             "ci/cd",
+            "language server",
+            "ide for robot",
+            "test development",
+            "editor for robot",
         ),
-        "keywords": ("linter", "formatter", "pabot", "robocop", "ci"),
+        "keywords": (
+            "linter",
+            "formatter",
+            "pabot",
+            "robocop",
+            "ci",
+            "lsp",
+            "ide",
+            "ride",
+        ),
         "classifiers": ("topic :: software development :: quality assurance",),
         "dependencies": (),
         "urls": (),
@@ -511,7 +578,6 @@ BROAD_NAME_TOKENS = frozenset({
     "desktop",
     "browser",
     "report",
-    "listener",
     "ci",
     "json",
     "pdf",
@@ -521,7 +587,16 @@ BROAD_NAME_TOKENS = frozenset({
     "test",
     "testing",
     "tools",
+    "notify",
+    "ride",
+    "slack",
+    "webhook",
+    "lsp",
 })
+
+# Name-contains (substring) matching only for tokens at least this long.
+# Shorter tokens must appear as whole name tokens (avoids "ride" in "override").
+NAME_CONTAINS_MIN_LEN = 6
 
 # Description terms too broad without stronger signals.
 BROAD_DESCRIPTION = frozenset({
@@ -531,7 +606,38 @@ BROAD_DESCRIPTION = frozenset({
     "screenshot",
     "assertions",
     "web ui",
+    "listener",
+    "reporter",
+    "test development",
 })
+
+# Dependencies that appear in many unrelated packages — never decisive alone.
+GENERIC_DEPENDENCIES = frozenset({
+    "requests",
+    "httpx",
+    "urllib3",
+    "pyyaml",
+    "py-yaml",
+    "yaml",
+    "robotframework",
+    "pytest",
+    "setuptools",
+    "wheel",
+    "pip",
+    "certifi",
+    "charset-normalizer",
+    "idna",
+    "typing-extensions",
+    "six",
+    "click",
+    "colorama",
+})
+
+# A category may win only with at least one of these signal classes.
+CONTENT_SIGNALS = frozenset({"name", "description", "keyword", "classifier"})
+
+# Name tokens that imply mobile, blocking desktop "uiautomation" collisions.
+MOBILE_NAME_HINTS = frozenset({"android", "ios", "appium", "mobile"})
 
 
 def _weight_for(kind: str) -> float:
@@ -546,6 +652,50 @@ def _weight_for(kind: str) -> float:
     }[kind]
 
 
+def _looks_like_robot_framework_package(package: Dict[str, Any]) -> bool:
+    """
+    Require evidence the package is actually for Robot Framework.
+
+    A bare ``rf-`` name prefix is not enough (ML/radio-frequency false positives).
+    """
+    name = _tokenize_name(package.get("name") or "")
+    if "robotframework" in name or "robot-framework" in name:
+        return True
+
+    description = _normalize_text(package.get("description") or "")
+    if description in {"no description available", "none", "n/a"}:
+        description = ""
+    blob_parts = [description]
+    blob_parts.extend(_as_list(package.get("keywords")))
+    blob_parts.extend(_as_list(package.get("classifiers")))
+    url_blob = _project_url_blob(
+        package.get("project_urls"),
+        homepage=str(package.get("homepage") or package.get("home_page") or ""),
+        github_url=str(package.get("github_url") or ""),
+    )
+    blob_parts.append(url_blob)
+    blob = " ".join(p for p in blob_parts if p)
+
+    if "robot framework" in blob or "robotframework" in blob:
+        return True
+    if "framework :: robot framework" in blob:
+        return True
+
+    deps = {_tokenize_name(d) for d in _dep_names(package.get("requires_dist"))}
+    if "robotframework" in deps:
+        return True
+
+    return False
+
+
+def _name_has_mobile_hint(name_norm: str, token_set: set) -> bool:
+    compact = name_norm.replace("-", "")
+    for hint in MOBILE_NAME_HINTS:
+        if hint in token_set or hint in name_norm or hint in compact:
+            return True
+    return False
+
+
 def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
     name = str(package.get("name") or "")
     tokens = _name_tokens(name)
@@ -557,13 +707,16 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
     keywords = _as_list(package.get("keywords"))
     classifiers = [_normalize_text(c) for c in _as_list(package.get("classifiers"))]
     deps = set(_dep_names(package.get("requires_dist")))
-    # Normalize dep names for matching
-    deps_norm = {_tokenize_name(d) for d in deps}
+    # Normalize dep names for matching; drop generic libs that pollute scoring.
+    deps_norm = {
+        _tokenize_name(d) for d in deps if _tokenize_name(d) not in GENERIC_DEPENDENCIES
+    }
     url_blob = _project_url_blob(
         package.get("project_urls"),
         homepage=str(package.get("homepage") or package.get("home_page") or ""),
         github_url=str(package.get("github_url") or ""),
     )
+    mobile_hint = _name_has_mobile_hint(name_norm, token_set)
 
     evidence: List[Evidence] = []
 
@@ -572,13 +725,30 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
         for pattern in rules.get("name_tokens", ()):
             pat = _normalize_text(pattern).replace("_", "-")
             compact = pat.replace("-", "")
+            # Android UIAutomation is mobile, not desktop Windows UIAutomation.
+            if (
+                category_id == "desktop-automation"
+                and pat in {"uiautomation", "ui-automation"}
+                and mobile_hint
+            ):
+                continue
             matched = False
             detail = ""
             if pat in token_set or compact in token_set:
                 matched = True
                 detail = f"name-token:{pat}"
-            elif pat in name_norm or (len(compact) >= 4 and compact in name_norm.replace("-", "")):
-                # Phrase-like token inside name (e.g. seleniumlibrary)
+            elif len(compact) >= 3 and any(
+                tok.startswith(compact) for tok in token_set
+            ):
+                # Compound names: ftp→ftplibrary, kafka→kafkalibrary.
+                # Avoid mid-string hits like ride∈override.
+                matched = True
+                detail = f"name-token-prefix:{pat}"
+            elif len(compact) >= NAME_CONTAINS_MIN_LEN and (
+                pat in name_norm or compact in name_norm.replace("-", "")
+            ):
+                # Longer tokens may match inside the normalized name
+                # (e.g. seleniumlibrary).
                 matched = True
                 detail = f"name-contains:{pat}"
             if matched:
@@ -610,6 +780,12 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
 
         for term in rules.get("description", ()):
             term_n = _normalize_text(term)
+            if (
+                category_id == "desktop-automation"
+                and term_n == "ui automation"
+                and mobile_hint
+            ):
+                continue
             if term_n and _word_boundary_search(description, term_n):
                 weight = _weight_for("description")
                 if term_n in BROAD_DESCRIPTION:
@@ -642,6 +818,7 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
         for term in rules.get("classifiers", ()):
             term_n = _normalize_text(term)
             # Skip overly generic RF classifier alone for category assignment.
+            # It is still used for RF-relevance gating in classify_package.
             if term_n == "framework :: robot framework":
                 continue
             for clf in classifiers:
@@ -659,6 +836,8 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
 
         for dep in rules.get("dependencies", ()):
             dep_n = _tokenize_name(dep)
+            if dep_n in GENERIC_DEPENDENCIES:
+                continue
             if dep_n in deps_norm:
                 evidence.append(
                     Evidence(
@@ -737,6 +916,10 @@ def _evidence_to_dicts(items: Iterable[Evidence]) -> List[Dict[str, Any]]:
     return out
 
 
+def _categories_with_content_signal(evidence: Sequence[Evidence]) -> set:
+    return {ev.category_id for ev in evidence if ev.signal in CONTENT_SIGNALS}
+
+
 def classify_package(package: Dict[str, Any]) -> ClassificationResult:
     """
     Classify a package dict into a primary category (+ optional secondary).
@@ -749,16 +932,36 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
         package = {}
 
     evidence = _collect_evidence(package)
+    rf_related = _looks_like_robot_framework_package(package)
+
     scores = _score_categories(evidence)
+    # Dependency/URL-only hits cannot win a category without name/summary/keyword/classifier.
+    content_cats = _categories_with_content_signal(evidence)
+    eligible_scores = {
+        cid: score for cid, score in scores.items() if cid in content_cats
+    }
     ranked = sorted(
-        scores.items(),
+        eligible_scores.items(),
         key=lambda item: (-item[1], item[0]),
     )
 
     best_id, best_score = ranked[0] if ranked else (OTHER_CATEGORY_ID, 0.0)
-    second_score = ranked[1][1] if len(ranked) > 1 else 0.0
+    second_id, second_score = (
+        ranked[1] if len(ranked) > 1 else (OTHER_CATEGORY_ID, 0.0)
+    )
 
-    if best_score < PRIMARY_SCORE_MIN:
+    # Weak RF evidence raises the bar: need medium-strength content to assign.
+    # Strong content can still win (real rf-* libraries with sparse RF wording).
+    assign_threshold = PRIMARY_SCORE_MIN if rf_related else MEDIUM_SCORE_MIN
+
+    if best_score < assign_threshold:
+        conflicts: List[Dict[str, Any]] = []
+        if not rf_related:
+            conflicts.append({
+                "category_id": OTHER_CATEGORY_ID,
+                "score": round(best_score, 2),
+                "note": "weak robot framework evidence",
+            })
         return ClassificationResult(
             primary_category=OTHER_CATEGORY_ID,
             secondary_categories=[],
@@ -767,9 +970,36 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             evidence=_evidence_to_dicts(
                 sorted(evidence, key=lambda e: -e.weight)[:8]
             ),
-            conflicting_signals=[],
+            conflicting_signals=conflicts,
             classifier_version=CLASSIFIER_VERSION,
             category_source="auto",
+            needs_review=False,
+            review_reason=None,
+        )
+
+    # Tied leaders need human review — do not break ties alphabetically.
+    if second_score >= assign_threshold and abs(best_score - second_score) < 1e-9:
+        tied = [cid for cid, score in ranked if abs(score - best_score) < 1e-9]
+        return ClassificationResult(
+            primary_category=OTHER_CATEGORY_ID,
+            secondary_categories=tied[:MAX_SECONDARY],
+            confidence=0.0,
+            confidence_level="low",
+            evidence=_evidence_to_dicts(
+                sorted(evidence, key=lambda e: -e.weight)[:8]
+            ),
+            conflicting_signals=[
+                {
+                    "category_id": cid,
+                    "score": round(best_score, 2),
+                    "note": "needs review: tied top score",
+                }
+                for cid in tied
+            ],
+            classifier_version=CLASSIFIER_VERSION,
+            category_source="auto",
+            needs_review=True,
+            review_reason="tied top score",
         )
 
     primary = best_id
@@ -781,6 +1011,13 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             secondary.append(cid)
 
     conf_score, conf_level = _confidence_level(best_score, second_score)
+    needs_review = False
+    review_reason: Optional[str] = None
+    if not rf_related:
+        needs_review = True
+        review_reason = "weak robot framework evidence"
+        conf_level = "low"
+        conf_score = min(conf_score, 0.49)
 
     # Compact strongest evidence for primary (+ secondary).
     relevant = [
@@ -789,19 +1026,24 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
     ]
     relevant.sort(key=lambda e: (-e.weight, e.rule_id))
 
-    conflicts: List[Dict[str, Any]] = []
-    if second_score >= SECONDARY_SCORE_MIN and ranked[1][0] not in secondary:
-        # Contender not selected as secondary (edge case) — still record.
+    conflicts = []
+    if second_score >= SECONDARY_SCORE_MIN and second_id not in secondary:
         conflicts.append({
-            "category_id": ranked[1][0],
+            "category_id": second_id,
             "score": round(second_score, 2),
             "note": "strong runner-up",
         })
-    elif second_score >= PRIMARY_SCORE_MIN and ranked[1][0] != primary:
+    elif second_score >= PRIMARY_SCORE_MIN and second_id != primary:
         conflicts.append({
-            "category_id": ranked[1][0],
+            "category_id": second_id,
             "score": round(second_score, 2),
             "note": "competing category signal",
+        })
+    if needs_review:
+        conflicts.append({
+            "category_id": primary,
+            "score": round(best_score, 2),
+            "note": review_reason or "needs review",
         })
 
     return ClassificationResult(
@@ -813,6 +1055,8 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
         conflicting_signals=conflicts,
         classifier_version=CLASSIFIER_VERSION,
         category_source="auto",
+        needs_review=needs_review,
+        review_reason=review_reason,
     )
 
 
@@ -835,6 +1079,8 @@ def classification_from_override(override: Dict[str, Any]) -> ClassificationResu
         conflicting_signals=[],
         classifier_version=CLASSIFIER_VERSION,
         category_source="override",
+        needs_review=False,
+        review_reason=None,
     )
 
 

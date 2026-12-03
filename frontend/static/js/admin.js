@@ -734,13 +734,15 @@
     async function loadPackages() {
         await ensureCategories();
         const search = (els.packageSearch.value || '').trim();
+        const needsReviewOnly = !!(els.packageNeedsReview && els.packageNeedsReview.checked);
         const params = new URLSearchParams({ page: '1', per_page: '50', sort: 'name' });
         if (search) params.set('search', search);
+        if (needsReviewOnly) params.set('needs_review', '1');
         els.packagesList.innerHTML = emptyState('Loading packages…');
         try {
             const data = await api(`/api/admin/libraries?${params}`);
             const libraries = data.libraries || [];
-            if (!search && els.kpiPackages && data.total != null) {
+            if (!search && !needsReviewOnly && els.kpiPackages && data.total != null) {
                 els.kpiPackages.textContent = Number(data.total).toLocaleString();
             }
             if (!libraries.length) {
@@ -753,6 +755,10 @@
                     || lib.primary_category
                     || 'Unclassified';
                 const locks = lib.admin_locked_fields || [];
+                const reviewBadge = lib.needs_review
+                    ? `<span class="badge" title="${escapeHtml(lib.review_reason || 'needs review')}">needs review</span>`
+                    : '';
+                const secondary = (lib.secondary_category_names || []).join(', ');
                 return `
                 <article class="admin-item" data-package-name="${escapeHtml(lib.name)}">
                     <div class="admin-item__main">
@@ -761,12 +767,15 @@
                             ${lib.version ? `<span class="badge badge--version">${escapeHtml(lib.version)}</span>` : ''}
                             <span class="badge">${escapeHtml(categoryLabel)}</span>
                             <span class="badge">${escapeHtml(source)}</span>
+                            ${reviewBadge}
                             ${locks.length ? `<span class="badge" title="${escapeHtml(locks.join(', '))}">locked: ${escapeHtml(locks.join(', '))}</span>` : ''}
                         </div>
                         <p class="admin-item__comment">${escapeHtml(lib.description || 'No description')}</p>
                         <div class="admin-item__meta">
                             ${lib.license ? `<span>License: ${escapeHtml(lib.license)}</span>` : ''}
                             <span>Confidence: ${escapeHtml(String(lib.confidence_score ?? '—'))}</span>
+                            ${secondary ? `<span>Secondary: ${escapeHtml(secondary)}</span>` : ''}
+                            ${lib.review_reason ? `<span>Review: ${escapeHtml(lib.review_reason)}</span>` : ''}
                         </div>
                         <div class="admin-category-row">
                             <label class="sr-only" for="cat-${escapeHtml(lib.name)}">Category</label>
@@ -924,6 +933,9 @@
             loadCrawls({ silent: true });
         });
         els.refreshPackages.addEventListener('click', loadPackages);
+        if (els.packageNeedsReview) {
+            els.packageNeedsReview.addEventListener('change', loadPackages);
+        }
         els.packageSearch.addEventListener('keydown', (event) => {
             if (event.key === 'Enter') {
                 event.preventDefault();
@@ -1203,6 +1215,7 @@
         els.crawlRunningGoto = $('crawl-running-goto');
         els.crawlsAutoRefresh = $('crawls-auto-refresh');
         els.packageSearch = $('package-search');
+        els.packageNeedsReview = $('package-needs-review');
         els.packagesList = $('packages-list');
         els.refreshPackages = $('refresh-packages');
         els.exclusionsList = $('exclusions-list');

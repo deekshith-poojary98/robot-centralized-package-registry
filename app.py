@@ -486,9 +486,16 @@ def admin_list_libraries():
     page = _parse_int(request.args.get('page'), 1) or 1
     per_page = _parse_int(request.args.get('per_page'), 50) or 50
     per_page = max(1, min(per_page, MAX_PER_PAGE))
+    needs_review_raw = request.args.get('needs_review', '').strip().lower()
+    needs_review = None
+    if needs_review_raw in ('1', 'true', 'yes'):
+        needs_review = True
+    elif needs_review_raw in ('0', 'false', 'no'):
+        needs_review = False
     result = storage.query_libraries(
         search=search_query or None,
         min_confidence=0.0,
+        needs_review=needs_review,
         sort='name',
         page=page,
         per_page=per_page,

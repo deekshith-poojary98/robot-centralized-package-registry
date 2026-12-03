@@ -385,6 +385,9 @@ class Storage:
         self.libraries.create_index(
             [('primary_category', ASCENDING)], name='idx_primary_category'
         )
+        self.libraries.create_index(
+            [('needs_review', ASCENDING)], name='idx_needs_review'
+        )
         self.exclusions.create_index('name', unique=True, name='idx_exclusion_name')
         self.flags.create_index([('status', ASCENDING)], name='idx_flags_status')
         self.ensure_exclusion_seed()
@@ -862,6 +865,7 @@ class Storage:
         has_github: Optional[str] = None,
         updated_within_days: Optional[int] = None,
         category: Optional[str] = None,
+        needs_review: Optional[bool] = None,
         include_excluded: bool = False,
     ) -> Dict[str, Any]:
         clauses: List[Dict[str, Any]] = [
@@ -932,6 +936,17 @@ class Storage:
                 })
             else:
                 clauses.append({'primary_category': category})
+
+        if needs_review is True:
+            clauses.append({'needs_review': True})
+        elif needs_review is False:
+            clauses.append({
+                '$or': [
+                    {'needs_review': False},
+                    {'needs_review': None},
+                    {'needs_review': {'$exists': False}},
+                ]
+            })
 
         if len(clauses) == 1:
             return clauses[0]
@@ -1032,6 +1047,7 @@ class Storage:
         has_github: Optional[str] = None,
         updated_within_days: Optional[int] = None,
         category: Optional[str] = None,
+        needs_review: Optional[bool] = None,
         sort: str = 'downloads',
         page: Optional[int] = None,
         per_page: Optional[int] = None,
@@ -1054,6 +1070,7 @@ class Storage:
             has_github=has_github,
             updated_within_days=updated_within_days,
             category=category,
+            needs_review=needs_review,
             include_excluded=include_excluded,
         )
 
@@ -1121,13 +1138,17 @@ class Storage:
         *,
         force: bool = False,
         limit: Optional[int] = None,
+        dry_run: bool = False,
     ) -> Dict[str, Any]:
         """
         Backfill / reclassify stored libraries in place.
 
-        Preserves downloads and other metadata. Respects manual overrides.
-        Safe to rerun.
+        Writes only classifier fields via ``$set`` (never whole-document replace),
+        so concurrent crawler updates to downloads/admin edits are preserved.
+        Respects manual overrides. Safe to rerun.
         """
+        from backend.categorization import CLASSIFIER_VERSION
+
         cursor = self.libraries.find({})
         if limit is not None and limit > 0:
             cursor = cursor.limit(int(limit))
@@ -1135,14 +1156,27 @@ class Storage:
         updated = 0
         skipped = 0
         errors = 0
+        would_update = 0
         for doc in cursor:
             try:
+                if (
+                    not force
+                    and (doc.get('category_source') or '').lower() != 'override'
+                    and doc.get('classifier_version') == CLASSIFIER_VERSION
+                    and doc.get('primary_category')
+                ):
+                    skipped += 1
+                    continue
+
                 merged = dict(doc)
+                before_primary = merged.get('primary_category')
                 before = (
-                    merged.get('primary_category'),
+                    before_primary,
                     tuple(merged.get('secondary_categories') or []),
                     merged.get('classifier_version'),
                     merged.get('category_source'),
+                    bool(merged.get('needs_review')),
+                    merged.get('review_reason'),
                 )
                 self._merge_classification(
                     merged, previous=dict(doc), force=force
@@ -1152,12 +1186,45 @@ class Storage:
                     tuple(merged.get('secondary_categories') or []),
                     merged.get('classifier_version'),
                     merged.get('category_source'),
+                    bool(merged.get('needs_review')),
+                    merged.get('review_reason'),
                 )
                 if after == before and merged.get('primary_category'):
                     skipped += 1
                     continue
-                merged.pop('_id', None)
-                self.libraries.replace_one({'_id': doc['_id']}, merged)
+
+                fields = {
+                    'primary_category': merged.get('primary_category'),
+                    'secondary_categories': list(
+                        merged.get('secondary_categories') or []
+                    ),
+                    'primary_category_name': merged.get('primary_category_name'),
+                    'secondary_category_names': list(
+                        merged.get('secondary_category_names') or []
+                    ),
+                    'category_confidence': merged.get('category_confidence'),
+                    'category_confidence_level': merged.get(
+                        'category_confidence_level'
+                    ),
+                    'category_evidence': merged.get('category_evidence'),
+                    'classifier_version': merged.get('classifier_version'),
+                    'category_source': merged.get('category_source'),
+                    'classified_at': merged.get('classified_at'),
+                    'needs_review': bool(merged.get('needs_review')),
+                    'review_reason': merged.get('review_reason'),
+                    'category_override': merged.get('category_override'),
+                }
+                if (
+                    before_primary
+                    and before_primary != merged.get('primary_category')
+                ):
+                    fields['prev_primary_category'] = before_primary
+
+                if dry_run:
+                    would_update += 1
+                    continue
+
+                self.libraries.update_one({'_id': doc['_id']}, {'$set': fields})
                 updated += 1
             except Exception as exc:
                 errors += 1
@@ -1169,7 +1236,9 @@ class Storage:
             'updated': updated,
             'skipped': skipped,
             'errors': errors,
-            'classifier_version': apply_classification({}).classifier_version,
+            'would_update': would_update,
+            'dry_run': bool(dry_run),
+            'classifier_version': CLASSIFIER_VERSION,
         }
 
     def set_category_override(

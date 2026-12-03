@@ -47,6 +47,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Evaluate category classifier")
     parser.add_argument("--labels", type=Path, default=DEFAULT_LABELS)
     parser.add_argument("--json-out", type=Path, default=None)
+    parser.add_argument(
+        "--min-accuracy",
+        type=float,
+        default=None,
+        help="Exit non-zero if primary accuracy falls below this floor (0-1)",
+    )
     args = parser.parse_args()
 
     payload = load_labels(args.labels)
@@ -172,6 +178,13 @@ def main() -> int:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
         args.json_out.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
         print(f"\nWrote {args.json_out}")
+
+    if args.min_accuracy is not None and accuracy < args.min_accuracy:
+        print(
+            f"\nAccuracy {accuracy:.3f} below floor {args.min_accuracy:.3f}",
+            file=sys.stderr,
+        )
+        return 2
     return 0
 
 
