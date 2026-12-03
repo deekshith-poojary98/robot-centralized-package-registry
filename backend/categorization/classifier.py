@@ -57,6 +57,8 @@ class ClassificationResult:
     conflicting_signals: List[Dict[str, Any]] = field(default_factory=list)
     classifier_version: str = CLASSIFIER_VERSION
     category_source: str = "auto"
+    needs_review: bool = False
+    review_reason: Optional[str] = None
 
     def to_storage_fields(self) -> Dict[str, Any]:
         return {
@@ -71,6 +73,8 @@ class ClassificationResult:
             },
             "classifier_version": self.classifier_version,
             "category_source": self.category_source,
+            "needs_review": bool(self.needs_review),
+            "review_reason": self.review_reason,
             "primary_category_name": display_name(self.primary_category),
             "secondary_category_names": [
                 display_name(cid) for cid in self.secondary_categories if display_name(cid)
@@ -584,7 +588,15 @@ BROAD_NAME_TOKENS = frozenset({
     "testing",
     "tools",
     "notify",
+    "ride",
+    "slack",
+    "webhook",
+    "lsp",
 })
+
+# Name-contains (substring) matching only for tokens at least this long.
+# Shorter tokens must appear as whole name tokens (avoids "ride" in "override").
+NAME_CONTAINS_MIN_LEN = 6
 
 # Description terms too broad without stronger signals.
 BROAD_DESCRIPTION = frozenset({
@@ -725,8 +737,18 @@ def _collect_evidence(package: Dict[str, Any]) -> List[Evidence]:
             if pat in token_set or compact in token_set:
                 matched = True
                 detail = f"name-token:{pat}"
-            elif pat in name_norm or (len(compact) >= 4 and compact in name_norm.replace("-", "")):
-                # Phrase-like token inside name (e.g. seleniumlibrary)
+            elif len(compact) >= 3 and any(
+                tok.startswith(compact) for tok in token_set
+            ):
+                # Compound names: ftp→ftplibrary, kafka→kafkalibrary.
+                # Avoid mid-string hits like ride∈override.
+                matched = True
+                detail = f"name-token-prefix:{pat}"
+            elif len(compact) >= NAME_CONTAINS_MIN_LEN and (
+                pat in name_norm or compact in name_norm.replace("-", "")
+            ):
+                # Longer tokens may match inside the normalized name
+                # (e.g. seleniumlibrary).
                 matched = True
                 detail = f"name-contains:{pat}"
             if matched:
@@ -910,25 +932,7 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
         package = {}
 
     evidence = _collect_evidence(package)
-
-    # False-positive RF detections (e.g. rf-shap) stay unclassified.
-    if not _looks_like_robot_framework_package(package):
-        return ClassificationResult(
-            primary_category=OTHER_CATEGORY_ID,
-            secondary_categories=[],
-            confidence=0.0,
-            confidence_level="low",
-            evidence=_evidence_to_dicts(
-                sorted(evidence, key=lambda e: -e.weight)[:8]
-            ),
-            conflicting_signals=[{
-                "category_id": OTHER_CATEGORY_ID,
-                "score": 0.0,
-                "note": "not robot framework related",
-            }],
-            classifier_version=CLASSIFIER_VERSION,
-            category_source="auto",
-        )
+    rf_related = _looks_like_robot_framework_package(package)
 
     scores = _score_categories(evidence)
     # Dependency/URL-only hits cannot win a category without name/summary/keyword/classifier.
@@ -946,7 +950,18 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
         ranked[1] if len(ranked) > 1 else (OTHER_CATEGORY_ID, 0.0)
     )
 
-    if best_score < PRIMARY_SCORE_MIN:
+    # Weak RF evidence raises the bar: need medium-strength content to assign.
+    # Strong content can still win (real rf-* libraries with sparse RF wording).
+    assign_threshold = PRIMARY_SCORE_MIN if rf_related else MEDIUM_SCORE_MIN
+
+    if best_score < assign_threshold:
+        conflicts: List[Dict[str, Any]] = []
+        if not rf_related:
+            conflicts.append({
+                "category_id": OTHER_CATEGORY_ID,
+                "score": round(best_score, 2),
+                "note": "weak robot framework evidence",
+            })
         return ClassificationResult(
             primary_category=OTHER_CATEGORY_ID,
             secondary_categories=[],
@@ -955,17 +970,19 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             evidence=_evidence_to_dicts(
                 sorted(evidence, key=lambda e: -e.weight)[:8]
             ),
-            conflicting_signals=[],
+            conflicting_signals=conflicts,
             classifier_version=CLASSIFIER_VERSION,
             category_source="auto",
+            needs_review=False,
+            review_reason=None,
         )
 
     # Tied leaders need human review — do not break ties alphabetically.
-    if second_score >= PRIMARY_SCORE_MIN and abs(best_score - second_score) < 1e-9:
+    if second_score >= assign_threshold and abs(best_score - second_score) < 1e-9:
         tied = [cid for cid, score in ranked if abs(score - best_score) < 1e-9]
         return ClassificationResult(
             primary_category=OTHER_CATEGORY_ID,
-            secondary_categories=[],
+            secondary_categories=tied[:MAX_SECONDARY],
             confidence=0.0,
             confidence_level="low",
             evidence=_evidence_to_dicts(
@@ -981,6 +998,8 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             ],
             classifier_version=CLASSIFIER_VERSION,
             category_source="auto",
+            needs_review=True,
+            review_reason="tied top score",
         )
 
     primary = best_id
@@ -992,6 +1011,13 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             secondary.append(cid)
 
     conf_score, conf_level = _confidence_level(best_score, second_score)
+    needs_review = False
+    review_reason: Optional[str] = None
+    if not rf_related:
+        needs_review = True
+        review_reason = "weak robot framework evidence"
+        conf_level = "low"
+        conf_score = min(conf_score, 0.49)
 
     # Compact strongest evidence for primary (+ secondary).
     relevant = [
@@ -1000,9 +1026,8 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
     ]
     relevant.sort(key=lambda e: (-e.weight, e.rule_id))
 
-    conflicts: List[Dict[str, Any]] = []
+    conflicts = []
     if second_score >= SECONDARY_SCORE_MIN and second_id not in secondary:
-        # Contender not selected as secondary (edge case) — still record.
         conflicts.append({
             "category_id": second_id,
             "score": round(second_score, 2),
@@ -1014,6 +1039,12 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
             "score": round(second_score, 2),
             "note": "competing category signal",
         })
+    if needs_review:
+        conflicts.append({
+            "category_id": primary,
+            "score": round(best_score, 2),
+            "note": review_reason or "needs review",
+        })
 
     return ClassificationResult(
         primary_category=primary,
@@ -1024,6 +1055,8 @@ def classify_package(package: Dict[str, Any]) -> ClassificationResult:
         conflicting_signals=conflicts,
         classifier_version=CLASSIFIER_VERSION,
         category_source="auto",
+        needs_review=needs_review,
+        review_reason=review_reason,
     )
 
 
@@ -1046,6 +1079,8 @@ def classification_from_override(override: Dict[str, Any]) -> ClassificationResu
         conflicting_signals=[],
         classifier_version=CLASSIFIER_VERSION,
         category_source="override",
+        needs_review=False,
+        review_reason=None,
     )
 
 

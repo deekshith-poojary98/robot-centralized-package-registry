@@ -43,7 +43,8 @@ Hybrid rule-based scoring over local metadata only (no network, no LLM):
 6. Pick the highest-scoring eligible category if score ≥ primary threshold.
 7. Attach secondary categories that clear a secondary threshold.
 8. Otherwise assign `other`.
-9. Exact score ties among leaders → `other` with a “needs review” conflict note (no alphabetical tie-break).
+9. Exact score ties among leaders → `other` with `needs_review=true`, tied candidates kept in `secondary_categories` (no alphabetical tie-break).
+10. Weak Robot Framework evidence raises the assign threshold; strong content may still win but is flagged for review.
 
 ### Evidence sources
 
@@ -142,12 +143,15 @@ There is no unauthenticated write API for categories.
 ## Backfill
 
 ```bash
+python scripts/backfill_categories.py --dry-run
 python scripts/backfill_categories.py
 python scripts/backfill_categories.py --force
 python scripts/backfill_categories.py --limit 50
 ```
 
-Safe to rerun. No external inference service required.
+Safe to rerun. Writes only classifier fields via `$set` (preserves downloads and other concurrent edits). Saves `prev_primary_category` when the primary changes. No external inference service required.
+
+Admin packages view supports `needs_review=1` to list the review queue.
 
 ## Evaluation dataset
 

@@ -12,7 +12,7 @@ from typing import Dict, List, Optional, Tuple
 
 
 # Bump when rules or taxonomy semantics change in a way that warrants reclassification.
-CLASSIFIER_VERSION = "1.1.0"
+CLASSIFIER_VERSION = "1.1.1"
 
 OTHER_CATEGORY_ID = "other"
 

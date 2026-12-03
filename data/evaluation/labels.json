@@ -1012,6 +1012,56 @@
       "keywords": [],
       "classifiers": [],
       "requires_dist": []
+    },
+    {
+      "name": "robotframework-ride",
+      "description_snapshot": "IDE for Robot Framework test development",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "RIDE editor / IDE",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": [
+        "requests",
+        "robotframework",
+        "pyyaml"
+      ]
+    },
+    {
+      "name": "robotframework-androiduiautomation",
+      "description_snapshot": "Android UI automation library for Robot Framework",
+      "expected_primary": "mobile-testing",
+      "expected_secondary": [],
+      "rationale": "Android mobile automation, not desktop UIAutomation",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": []
+    },
+    {
+      "name": "rf-shap",
+      "description_snapshot": "SHAP values for machine learning models",
+      "expected_primary": "other",
+      "expected_secondary": [],
+      "rationale": "ML package false-positive RF detection",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": [
+        "pyyaml",
+        "numpy"
+      ]
+    },
+    {
+      "name": "robotframework-lsp",
+      "description_snapshot": "Language Server Protocol implementation for Robot Framework",
+      "expected_primary": "cicd-devtools",
+      "expected_secondary": [],
+      "rationale": "Language server / IDE tooling; optional selenium extra must not classify as Browser",
+      "keywords": [],
+      "classifiers": [],
+      "requires_dist": [
+        "robotframework",
+        "selenium>=4.0; extra == 'browser'"
+      ]
     }
   ]
 }
