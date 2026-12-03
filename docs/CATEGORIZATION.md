@@ -35,23 +35,26 @@ Version constant: `CLASSIFIER_VERSION` in `taxonomy.py`
 
 Hybrid rule-based scoring over local metadata only (no network, no LLM):
 
-1. Normalize name tokens, description, keywords, classifiers, dependencies, URLs.
-2. Match category-specific rules with weighted evidence.
-3. Pick the highest-scoring assignable category if score ≥ primary threshold.
-4. Attach secondary categories that clear a secondary threshold.
-5. Otherwise assign `other`.
-6. Resolve ties deterministically by score, then category id.
+1. Gate on Robot Framework relevance (name/description/keywords/classifiers/deps). Bare `rf-*` prefixes are not enough.
+2. Normalize name tokens, description, keywords, classifiers, dependencies, URLs.
+3. Match category-specific rules with weighted evidence.
+4. Ignore optional extras (`extra == …`) and generic dependencies (`requests`, `pyyaml`, …).
+5. A category may win only if it has at least one name / summary / keyword / classifier hit (deps/URLs alone cannot assign).
+6. Pick the highest-scoring eligible category if score ≥ primary threshold.
+7. Attach secondary categories that clear a secondary threshold.
+8. Otherwise assign `other`.
+9. Exact score ties among leaders → `other` with a “needs review” conflict note (no alphabetical tie-break).
 
 ### Evidence sources
 
 | Signal | Typical weight | Notes |
 |--------|----------------|-------|
 | Package name tokens/phrases | High | Strongest for `robotframework-*` naming |
-| Dependencies (`requires_dist`) | High | e.g. `selenium`, `appium-python-client` |
-| PyPI classifiers | Medium | Broad RF classifier alone is ignored |
+| Dependencies (`requires_dist`) | High | Specific libs only (e.g. `selenium`, `appium-python-client`); extras skipped |
+| PyPI classifiers | Medium | `Framework :: Robot Framework` gates RF relevance, not category |
 | Keywords | Medium | |
 | Description terms | Lower | Word-boundary matching; broad phrases down-weighted |
-| Project / homepage URLs | Lower | |
+| Project / homepage URLs | Lower | Supporting only; cannot win alone |
 
 Broad tokens (`api`, `http`, `browser`, `cloud`, …) are down-weighted to reduce false positives.
 
@@ -169,10 +172,10 @@ Metrics: primary accuracy, per-category precision/recall, false positives on `ot
 
 ## Known misclassification risks
 
-- Packages named `rf-*` that are radio-frequency / ML tools, not Robot Framework.
+- Packages named `rf-*` that are radio-frequency / ML tools, not Robot Framework (now forced to `other` without stronger RF evidence).
 - Umbrella names (`robotframework-rpa`, `robotframework-tools`) with weak summaries.
 - Multi-purpose libraries where secondary purpose dominates the name.
-- Dependency-only signals without name/description support.
+- Contested packages that previously tied alphabetically now land in `other` for review.
 - Broad description words (`cloud`, `report`, `api`) creating contested scores.
 
 ## Out of scope

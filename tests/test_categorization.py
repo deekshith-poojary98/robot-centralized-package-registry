@@ -140,18 +140,99 @@ class ClassifierEdgeCaseTests(unittest.TestCase):
             {"browser-automation", "api-testing"},
         )
 
-    def test_dependency_signal(self):
+    def test_generic_dependency_alone_stays_other(self):
         result = classify_package({
             "name": "robotframework-customclient",
             "description": "Client helpers",
             "requires_dist": ["requests>=2.0", "robotframework"],
         })
-        # Dependency alone may not clear threshold; with weak name stay other or api.
-        self.assertIn(result.primary_category, {"api-testing", OTHER_CATEGORY_ID})
+        # Generic deps like requests must not assign API without content signals.
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+
+    def test_optional_extra_dependency_ignored(self):
+        result = classify_package({
+            "name": "robotframework-lsp",
+            "description": "Language Server Protocol implementation for Robot Framework",
+            "requires_dist": [
+                "robotframework",
+                "selenium>=4.0; extra == 'browser'",
+            ],
+        })
+        self.assertEqual(result.primary_category, "cicd-devtools")
+        self.assertNotEqual(result.primary_category, "browser-automation")
+
+    def test_ride_editor_is_cicd(self):
+        result = classify_package({
+            "name": "robotframework-ride",
+            "description": "IDE for Robot Framework test development",
+            "requires_dist": ["requests>=2.0", "robotframework", "pyyaml"],
+        })
+        self.assertEqual(result.primary_category, "cicd-devtools")
+
+    def test_android_uiautomation_is_mobile_not_desktop(self):
+        result = classify_package({
+            "name": "robotframework-androiduiautomation",
+            "description": "Android UI automation library for Robot Framework",
+        })
+        self.assertEqual(result.primary_category, "mobile-testing")
+
+    def test_webhook_listener_is_reporting(self):
+        result = classify_package({
+            "name": "robotframework-webhook-listener",
+            "description": "Webhook listener publishing Robot Framework test results",
+            "requires_dist": ["requests>=2.0", "robotframework"],
+        })
+        self.assertEqual(result.primary_category, "reporting-observability")
+
+    def test_slack_notifier_is_reporting(self):
+        result = classify_package({
+            "name": "robotframework-slack-notifier",
+            "description": "Slack notifications for Robot Framework results",
+        })
+        self.assertEqual(result.primary_category, "reporting-observability")
+
+    def test_non_rf_package_stays_other(self):
+        result = classify_package({
+            "name": "rf-shap",
+            "description": "SHAP values for machine learning models",
+            "requires_dist": ["pyyaml", "numpy"],
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+        self.assertTrue(
+            any(
+                c.get("note") == "not robot framework related"
+                for c in result.conflicting_signals
+            )
+        )
+
+    def test_tied_scores_need_review(self):
+        # Equal name-token scores for browser + api, no description to break the tie.
+        result = classify_package({
+            "name": "robotframework-selenium-requests",
+            "description": "",
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
+        self.assertTrue(
+            any(
+                "needs review" in (c.get("note") or "")
+                for c in result.conflicting_signals
+            )
+        )
+        tied_ids = {c["category_id"] for c in result.conflicting_signals}
+        self.assertIn("api-testing", tied_ids)
+        self.assertIn("browser-automation", tied_ids)
+
+    def test_pyyaml_dependency_alone_not_test_data(self):
+        result = classify_package({
+            "name": "robotframework-helpers",
+            "description": "Misc helpers for Robot Framework",
+            "requires_dist": ["pyyaml", "robotframework"],
+        })
+        self.assertEqual(result.primary_category, OTHER_CATEGORY_ID)
 
     def test_classifier_and_keyword_signals(self):
         result = classify_package({
-            "name": "acme-rf-dbtools",
+            "name": "acme-robotframework-dbtools",
             "description": "Helpers",
             "keywords": "database, sql",
             "classifiers": ["Topic :: Database :: Front-Ends"],
