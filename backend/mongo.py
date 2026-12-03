@@ -30,10 +30,19 @@ def get_db_name() -> str:
     return (os.getenv('MONGODB_DB') or 'rf_registry').strip() or 'rf_registry'
 
 
+def _mongo_client_kwargs() -> dict:
+    """Timeouts suitable for Render free instances (gunicorn ~30s worker limit)."""
+    return {
+        'serverSelectionTimeoutMS': int(os.getenv('MONGO_SERVER_SELECTION_TIMEOUT_MS', '5000')),
+        'connectTimeoutMS': int(os.getenv('MONGO_CONNECT_TIMEOUT_MS', '5000')),
+        'socketTimeoutMS': int(os.getenv('MONGO_SOCKET_TIMEOUT_MS', '15000')),
+    }
+
+
 @lru_cache(maxsize=1)
 def get_mongo_client(uri: Optional[str] = None) -> MongoClient:
     """Process-wide MongoClient (reuse across Flask + crawler workers)."""
-    return MongoClient(uri or get_mongo_uri())
+    return MongoClient(uri or get_mongo_uri(), **_mongo_client_kwargs())
 
 
 def get_db(uri: Optional[str] = None, db_name: Optional[str] = None) -> Database:

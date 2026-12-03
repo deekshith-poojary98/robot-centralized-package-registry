@@ -5,6 +5,7 @@ Flask web application for Robot Framework Library Registry.
 from functools import wraps
 import os
 import secrets
+import threading
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -145,6 +146,35 @@ def require_admin(view):
 def index():
     """Main page with library listing."""
     return render_template('index.html')
+
+
+@app.route('/api/health')
+def health():
+    """Liveness check (no database)."""
+    return jsonify({'ok': True, 'service': 'rf-registry'})
+
+
+@app.route('/api/health/db')
+def health_db():
+    """Mongo connectivity check with short client timeouts."""
+    try:
+        from backend.mongo import get_mongo_client, get_db_name
+        client = get_mongo_client()
+        ping = client.admin.command('ping')
+        db = client[get_db_name()]
+        count = db.libraries.estimated_document_count()
+        return jsonify({
+            'ok': True,
+            'ping': ping.get('ok'),
+            'db': get_db_name(),
+            'libraries': count,
+        })
+    except Exception as exc:  # noqa: BLE001 — surface for deploy diagnosis
+        return jsonify({
+            'ok': False,
+            'error': type(exc).__name__,
+            'message': str(exc)[:500],
+        }), 503
 
 
 @app.route('/api/libraries')
@@ -475,6 +505,13 @@ def admin_create_library():
     if not name:
         return jsonify({'error': 'name is required.'}), 400
 
+    primary = (data.get('primary_category') or data.get('category') or '').strip()
+    if primary and primary not in FILTERABLE_CATEGORY_IDS:
+        return jsonify({
+            'error': 'Invalid primary_category.',
+            'categories': sorted(FILTERABLE_CATEGORY_IDS),
+        }), 400
+
     storage.remove_exclusion(name)
     payload = {
         'name': name,
@@ -499,13 +536,7 @@ def admin_create_library():
     if not ok:
         return jsonify({'error': 'Unable to add library (may still be excluded).'}), 400
 
-    primary = (data.get('primary_category') or data.get('category') or '').strip()
     if primary:
-        if primary not in FILTERABLE_CATEGORY_IDS:
-            return jsonify({
-                'error': 'Invalid primary_category.',
-                'categories': sorted(FILTERABLE_CATEGORY_IDS),
-            }), 400
         library = storage.set_category_override(
             name,
             primary_category=primary,
@@ -760,6 +791,15 @@ def admin_edit_package_from_flag(flag_id):
             'error': f'Package “{name}” is not in the registry. Remove or ignore this flag.',
         }), 404
 
+    # Validate category before mutating metadata so a bad payload cannot
+    # partially apply updates and then 400.
+    primary = (data.get('primary_category') or data.get('category') or '').strip()
+    if primary and primary not in FILTERABLE_CATEGORY_IDS:
+        return jsonify({
+            'error': 'Invalid primary_category.',
+            'categories': sorted(FILTERABLE_CATEGORY_IDS),
+        }), 400
+
     updates = {}
     for key in (
         'version', 'description', 'author', 'license', 'homepage',
@@ -782,13 +822,7 @@ def admin_edit_package_from_flag(flag_id):
     if updates:
         library = storage.update_library(name, updates) or library
 
-    primary = (data.get('primary_category') or data.get('category') or '').strip()
     if primary:
-        if primary not in FILTERABLE_CATEGORY_IDS:
-            return jsonify({
-                'error': 'Invalid primary_category.',
-                'categories': sorted(FILTERABLE_CATEGORY_IDS),
-            }), 400
         reason = (
             data.get('category_reason')
             or data.get('admin_note')
@@ -899,6 +933,14 @@ def admin_remove_exclusion(name):
     return jsonify({'ok': True, 'name': name})
 
 
+_crawl_thread_lock = threading.Lock()
+_crawl_thread = None  # type: threading.Thread | None
+
+
+def _crawl_thread_running() -> bool:
+    return _crawl_thread is not None and _crawl_thread.is_alive()
+
+
 @app.route('/api/admin/crawls')
 @require_admin
 def admin_list_crawls():
@@ -906,11 +948,75 @@ def admin_list_crawls():
     limit = max(1, min(limit, 200))
     runs = storage.list_crawl_runs(limit=limit)
     latest = runs[0] if runs else None
+    active = storage.get_active_crawl_run()
     return jsonify({
         'runs': runs,
         'count': len(runs),
         'latest': latest,
+        'active': active,
+        'worker_running': _crawl_thread_running(),
     })
+
+
+@app.route('/api/admin/crawls/start', methods=['POST'])
+@require_admin
+def admin_start_crawl():
+    """
+    Start a PyPI crawl in a background thread.
+    Progress is written to crawl history (Admin → Crawls).
+
+    force=True may clear a stale DB "running" row when no local worker is
+    alive. It never starts a second in-process crawl while one is running.
+    """
+    global _crawl_thread
+    data = request.get_json(silent=True) or {}
+    force = bool(data.get('force'))
+
+    with _crawl_thread_lock:
+        # Force cannot stop a live thread — never allow overlapping workers.
+        if _crawl_thread_running():
+            return jsonify({
+                'error': 'A crawl worker is already running in this process.',
+                'active': storage.get_active_crawl_run(),
+                'worker_running': True,
+                'force_allowed': False,
+            }), 409
+
+        active = storage.get_active_crawl_run()
+        if active and not force:
+            return jsonify({
+                'error': 'A crawl is already running.',
+                'active': active,
+                'worker_running': False,
+                'force_allowed': True,
+            }), 409
+
+        if active and force:
+            storage.finish_crawl_run(
+                active['id'],
+                status='failed',
+                error_message='Marked failed so a new admin-triggered crawl could start.',
+            )
+
+        def _run_crawl():
+            try:
+                from backend.crawler import main as crawl_main
+                crawl_main()
+            except Exception as exc:  # noqa: BLE001 — surface in crawl history / logs
+                print(f'Admin-triggered crawl failed: {exc}')
+
+        _crawl_thread = threading.Thread(
+            target=_run_crawl,
+            name='rf-admin-crawler',
+            daemon=True,
+        )
+        _crawl_thread.start()
+
+    return jsonify({
+        'ok': True,
+        'started': True,
+        'message': 'Crawl started in the background. Refresh Crawls for progress.',
+    }), 202
 
 
 @app.route('/api/admin/crawls/<int:run_id>')
@@ -924,4 +1030,5 @@ def admin_get_crawl(run_id):
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5001))  # Default to 5001 to avoid AirPlay conflict
-    app.run(debug=True, host='0.0.0.0', port=port)
+    debug = os.getenv('FLASK_DEBUG', '').strip().lower() in ('1', 'true', 'yes')
+    app.run(debug=debug, host='0.0.0.0', port=port)

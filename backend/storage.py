@@ -12,6 +12,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import urlparse
 
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
 from pymongo.collection import Collection
@@ -99,6 +100,29 @@ def normalize_locked_fields(fields: Optional[Any]) -> List[str]:
         if key in LOCKABLE_FIELDS and key not in normalized:
             normalized.append(key)
     return sorted(normalized)
+
+
+def normalize_feedback_page_url(url: Optional[str]) -> Optional[str]:
+    """
+    Accept only absolute http(s) URLs for feedback page links.
+
+    Rejects javascript:, data:, and other schemes that would become XSS
+    vectors when rendered as admin hrefs.
+    """
+    page = (url or '').strip() or None
+    if not page:
+        return None
+    if len(page) > 1000:
+        page = page[:1000]
+    try:
+        parsed = urlparse(page)
+    except Exception:
+        return None
+    if parsed.scheme.lower() not in ('http', 'https'):
+        return None
+    if not parsed.netloc:
+        return None
+    return page
 
 
 def _now_iso() -> str:
@@ -399,27 +423,36 @@ class Storage:
         """
         Idempotently insert DEFAULT_EXCLUSION_SEED into the exclusions collection.
         Does not overwrite reasons for names that already exist.
+
+        Uses one list-read + bulk insert (not per-name regex round-trips). The old
+        loop (~150 find_one regex queries) blew past gunicorn's 30s timeout on
+        Render → Atlas latency even when Network Access allowed all IPs.
         """
-        inserted = 0
         now = _now_iso()
+        existing_lower = {
+            (row.get('name') or '').strip().lower()
+            for row in self.exclusions.find({}, {'name': 1})
+            if (row.get('name') or '').strip()
+        }
+        to_insert = []
         for raw in self.DEFAULT_EXCLUSION_SEED:
             name = (raw or '').strip()
             if not name:
                 continue
-            existing = self.exclusions.find_one(
-                {'name': {'$regex': f'^{re.escape(name)}$', '$options': 'i'}},
-                {'_id': 1},
-            )
-            if existing:
+            key = name.lower()
+            if key in existing_lower:
                 continue
-            self.exclusions.insert_one({
+            existing_lower.add(key)
+            to_insert.append({
                 'name': name,
                 'reason': 'Seeded default exclusion',
                 'created_at': now,
                 'source': 'seed',
             })
-            inserted += 1
-        return inserted
+        if not to_insert:
+            return 0
+        self.exclusions.insert_many(to_insert, ordered=False)
+        return len(to_insert)
 
     def get_excluded_names(self) -> List[str]:
         names = {
@@ -1299,9 +1332,7 @@ class Storage:
         email_clean = (email or '').strip() or None
         if email_clean and len(email_clean) > 320:
             email_clean = email_clean[:320]
-        page = (page_url or '').strip() or None
-        if page and len(page) > 1000:
-            page = page[:1000]
+        page = normalize_feedback_page_url(page_url)
         feedback_id = self._next_id('site_feedback')
         doc = {
             'id': feedback_id,
@@ -1569,6 +1600,14 @@ class Storage:
         return _public_library(result)
 
     # --- crawl history -----------------------------------------------------
+
+    def get_active_crawl_run(self) -> Optional[Dict]:
+        """Return the newest crawl with status=running, if any."""
+        doc = self.crawl_runs.find_one(
+            {'status': 'running'},
+            sort=[('started_at', DESCENDING), ('id', DESCENDING)],
+        )
+        return self._decorate_crawl_run(doc) if doc else None
 
     def start_crawl_run(
         self,
